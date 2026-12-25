@@ -25,7 +25,7 @@
   .cell svg { width:100%; height:auto; display:block; }
   .cell .nm { font-size:10px; color:#333; margin-top:2px; line-height:1.25; min-height:25px; }
   .cell.dim { opacity:.28; }
-  .right { flex:0 1 320px; min-width:290px; border-left:1px solid var(--line); padding-left:20px; }
+  .right { flex:0 1 340px; min-width:300px; border-left:1px solid var(--line); padding-left:20px; }
   .right h2 { font-size:12px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
   #detail .empty { color:var(--sub); font-size:12px; padding:10px 0; }
   #detail .name { font-size:17px; font-weight:700; }
@@ -39,6 +39,34 @@
   .bigrosette { margin-top:14px; }
   .bigrosette svg { width:100%; max-width:280px; height:auto; display:block; margin:0 auto; }
   .legend { display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:10px; font-size:11px; color:var(--sub); }
+
+  /* Wirkung als Gegenpole */
+  .wirk { margin-top:14px; border-top:1px solid var(--line); padding-top:10px; }
+  .wirk h2 { font-size:12px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
+  .pole { margin-bottom:12px; }
+  .pole .pl { display:flex; justify-content:space-between; gap:8px; font-size:10.5px; color:var(--sub); margin-bottom:3px; }
+  .pole .pl b { color:var(--ink); font-weight:600; }
+  .pole .pl b.win { background:var(--ink); color:#fff; padding:0 5px; }
+  .track { position:relative; height:11px; border:1px solid var(--line); background:#fff; }
+  .track .mid { position:absolute; left:50%; top:0; bottom:0; width:1px; background:#ccc; }
+  .track i { position:absolute; top:0; bottom:0; background:var(--ink); opacity:.78; }
+  .trackL { position:absolute; left:0; top:0; bottom:0; background:var(--ink); opacity:.78; }
+  .trackR { position:absolute; right:0; top:0; bottom:0; background:var(--ink); opacity:.78; }
+  .poles-note { font-size:10px; color:#999; line-height:1.45; margin-top:8px; }
+  .balance { margin-top:10px; font-size:11px; color:#333; line-height:1.45; padding-top:8px; border-top:1px dotted var(--line); }
+  .balance .lead { font-weight:600; font-size:11.5px; margin-bottom:3px; }
+  .balance .tie { color:var(--sub); }
+
+  /* Filter-Leiste */
+  .filters { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; align-items:flex-start; }
+  .fgroup { display:flex; flex-direction:column; gap:4px; }
+  .fgroup .fl { font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--sub); }
+  .fchips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chip { border:1px solid var(--line); background:#fff; font-size:11px; padding:2px 7px; cursor:pointer; color:var(--ink); }
+  .chip:hover { border-color:#bbb; }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .chip.off { color:#bbb; background:#fff; }
+  .reset { border:1px solid var(--ink); background:#fff; font-size:11px; padding:2px 8px; cursor:pointer; }
   footer { border-top:1px solid var(--line); color:var(--sub); font-size:11px; padding:10px 24px; }
   svg text { pointer-events:none; }
 </style>
@@ -59,6 +87,7 @@
       <select id="seasonSel"></select>
       <select id="timeSel"></select>
     </div>
+    <div class="filters" id="wirkFilters"></div>
     <div class="grid" id="grid"></div>
   </div>
   <div class="right">
@@ -72,6 +101,10 @@
       <h2 data-t="rosette">Rosette</h2>
       <div id="bigr"></div>
       <div class="legend" id="legend"></div>
+    </div>
+    <div class="wirk" id="wirkBox" style="display:none">
+      <h2 data-t="wirk">Wirkungsprofil</h2>
+      <div id="wirk"></div>
     </div>
   </div>
 </div>
@@ -139,10 +172,68 @@ const SEASON={"all-year":["ganzjährig","all-year"],spring:["Frühling","spring"
 const TIME={morning:["Morgen","morning"],afternoon:["Nachmittag","afternoon"],evening:["Abend","evening"],night:["Nacht","night"],dawn:["Morgengrauen","dawn"]};
 const NOTE={Base:["Basisnote","Base note"],Heart:["Herznote","Heart note"],Top:["Kopfnote","Top note"]};
 
+/* Wirkprofil je Zutat. Drei Gegenpol-Paare, Werte 0-3 je Pol (3 = stark).
+   Herleitung: traditionelle Räucherkunde / Aromatherapie-Literatur (u. a. Fischer-Rizzi, Kinkele, Chevalier & Gheerbrant)
+   und Duftcharakter des Materials. Keine pharmakologische Aussage - Beschreibung der überlieferten Wirkrichtung. */
+const PAIRS=[
+  {key:"ruhe",   L:["beruhigt","calms"],      R:["belebt","enlivens"]},
+  {key:"klaren", L:["klärt","clears"],        R:["erdet","grounds"]},
+  {key:"nähe",   L:["öffnet","opens"],        R:["schützt","protects"]}
+];
+/* Reihenfolge je Zutat: [ruhe_links(beruhigt), ruhe_rechts(belebt), klaren_links(klärt), klaren_rechts(erdet), nähe_links(öffnet), nähe_rechts(schützt)] */
+const W={
+  "Lavendel":[3,0,0,1,0,0],"Wegwarte":[2,0,1,1,0,0],"Eisenkraut":[1,1,1,0,0,0],"Salbei":[1,1,2,0,0,0],"Silbermantel":[2,0,0,1,0,0],
+  "Rose":[2,0,0,0,3,0],"Weissdorn":[1,1,0,1,2,0],"Styrax":[2,0,0,2,0,1],"Schlafmohn":[3,0,0,1,0,0],
+  "Holunder":[1,0,1,0,0,0],"Mistel":[1,1,1,1,1,0],"Beifuss":[0,1,2,1,1,0],"Wacholder":[0,2,2,1,0,1],
+  "Alraune":[1,0,1,3,0,0],"Eibe":[1,0,1,2,0,0],
+  "Tannennadeln":[1,2,1,2,0,0],"Fichtennadeln":[1,2,1,2,0,0],"Kiefernnadeln":[1,2,1,2,0,0],"Efeu":[1,1,0,1,0,0],"Christrose":[0,1,1,1,0,0],
+  "Ysop":[0,1,2,0,0,0],"Flechten":[0,1,1,2,0,0],"Tannenharz":[0,1,0,2,0,1],"Fichtenharz":[0,1,0,2,0,1],"Kiefernharz":[0,1,0,2,0,1],"Lärchenharz":[0,1,0,2,0,1],
+  "Rainfarn":[0,2,2,0,0,0],"Johanniskraut":[1,1,0,0,1,0],"Königskerze":[2,0,0,0,0,0],
+  "Weihrauch":[0,1,2,1,1,0],"Sandelholz":[2,0,0,2,2,0],"Meisterwurz":[0,1,1,1,0,1],"Engelwurz":[0,2,1,1,0,0],
+  "Rosmarin":[0,3,2,0,0,0],"Quendel":[0,2,1,0,0,0],"Lärchennadeln":[0,2,0,1,0,0],"Schafgarbe":[1,1,1,0,0,0],"Dost":[0,2,1,0,0,0],
+  "Süssgras":[1,0,0,1,1,0],"Alant":[0,1,1,0,0,0],
+  "Weisser Salbei":[0,1,2,0,0,0],"Zedernholz":[1,0,0,3,0,0],"Kardamom":[0,1,1,0,1,0],"Tonkabohne":[1,0,0,0,2,0],"Copal":[0,1,1,1,1,0],
+  "Myrrhe":[0,0,0,2,0,1],"Birkenblätter":[0,1,1,1,0,0],"Kamille":[3,0,0,0,0,0],"Benzoe":[2,0,0,1,0,1],"Baldrian":[3,0,0,1,0,0],
+  "Zitronenmelisse":[2,1,0,0,0,0],"Zimt":[0,2,0,0,1,0],"Nelke":[0,2,0,0,0,2],"Drachenblut":[0,0,0,1,0,3],"Vanille":[2,0,0,0,0,1],"Labdanum":[2,0,0,1,1,0],
+  "Sternanis":[0,1,1,0,0,0],"Steppenraute":[0,1,1,1,0,0],"Heidekraut":[1,0,0,1,0,0],"Eichenrinde":[0,0,0,3,0,0],"Eukalyptus":[0,3,3,0,0,0],"Kampfer":[0,3,3,0,0,0],
+  "Lorbeer":[0,1,1,0,0,0],"Opoponax":[2,0,0,2,1,0],"Adlerholz":[1,1,1,2,1,0],"Palo Santo":[1,1,2,2,0,0],"Thymian":[0,2,2,0,0,1],"Dammar":[0,0,0,1,1,0]
+};
+const WSENT={
+  beruhigt:["Beruhigt und lässt den Atem länger werden.","Calming – lets the breath settle."],
+  belebt:["Belebt und mobilisiert – statt zu beruhigen.","Enlivening and mobilising rather than calming."],
+  "klärt":["Klart den Raum und den Kopf.","Clears the room and the head."],
+  erdet:["Erdet und gibt Halt.","Grounds and anchors."],
+  "öffnet":["Öffnet und lockert – gut für Alles, was fliessen soll.","Opens and loosens – good for anything that should flow."],
+  "schützt":["Schützt und stärkt die Grenze.","Protects and firms the boundary."]
+};
+
 let lang=0, sel=null, fCat='', fSeason='', fTime='';
+const fWirk={}; /* key = "ruhe:0" | "ruhe:1" ... -> true */
 const t=(de,en)=>lang?en:de;
 const NS='http://www.w3.org/2000/svg';
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+
+/* Gewichtung eines Zutats im Profil: Top flüchtig, Heart tragend, Base grundierend.
+   Proportion = 1-3 aus der Datenbasis. */
+function weight(note,prop){
+  const base=note==="Top"?0.8:note==="Heart"?1.0:1.1;
+  return base*(0.6+0.4*prop);
+}
+/* Liefert je Pol-Paar {pair, lScore, rScore, net} – net in [-1,1], positiv = linker Pol. */
+function wirkProfil(ings){
+  const acc=[0,0,0,0,0,0]; let total=0;
+  ings.forEach(g=>{
+    const v=W[g[1]]||W[g[2]]; if(!v) return;
+    const wt=weight(g[3],g[5]);
+    for(let i=0;i<6;i++) acc[i]+=v[i]*wt;
+    total+=wt;
+  });
+  const d=total||1;
+  return PAIRS.map((p,pi)=>{
+    const l=acc[pi*2]/d, r=acc[pi*2+1]/d;
+    return {pair:p, l, r, net:l-r};
+  });
+}
 function rosetteSVG(ings){
   const svg=el('svg',{viewBox:'-55 -55 110 110'});
   [14,30,46].forEach(r=>el('circle',{cx:0,cy:0,r:r,fill:'none',stroke:'#eee','stroke-width':.6},svg));
@@ -155,7 +246,48 @@ function fillSelect(id,opts,val,onchange){
   s.value=val; s.onchange=onchange;
 }
 function uniq(f){const s=new Set();ROWS.forEach(r=>s.add(r[f]));return [...s];}
-function filtered(){return ROWS.filter(r=>(!fCat||r[3]===fCat)&&(!fSeason||r[5]===fSeason)&&(!fTime||r[6]===fTime));}
+function profOf(r){return wirkProfil(r[7]);}
+
+/* Ein Blend passt zum Wirkungsfilter, wenn JEDES gewählte Pol-Element mindestens einen
+   Beitrag hat und den Gegenpol nicht überwiegt. Mehrfachauswahl = UND. */
+function matchWirk(r){
+  const keys=Object.keys(fWirk); if(!keys.length) return true;
+  const prof=profOf(r);
+  return keys.every(k=>{
+    const [pk,side]=k.split(":"); const i=PAIRS.findIndex(p=>p.key===pk);
+    const p=prof[i]; const s=side==="0"?p.l:p.r; const o=side==="0"?p.r:p.l;
+    return s>0.02 && s>=o;
+  });
+}
+function filtered(){
+  return ROWS.filter(r=>(!fCat||r[3]===fCat)&&(!fSeason||r[5]===fSeason)&&(!fTime||r[6]===fTime)&&matchWirk(r));
+}
+function renderFilters(){
+  const box=document.getElementById('wirkFilters'); box.innerHTML='';
+  PAIRS.forEach(p=>{
+    const g=document.createElement('div'); g.className='fgroup';
+    const lab=document.createElement('div'); lab.className='fl'; lab.textContent=t('Wirkung','Effect');
+    g.appendChild(lab);
+    const chips=document.createElement('div'); chips.className='fchips';
+    [[p.L,"0"],[p.R,"1"]].forEach(([lbl,side])=>{
+      const key=p.key+":"+side;
+      const b=document.createElement('button');
+      b.className='chip'+(fWirk[key]?' on':'');
+      b.textContent=t(lbl[0],lbl[1]);
+      b.onclick=()=>{ fWirk[key]?delete fWirk[key]:fWirk[key]=true; renderFilters(); renderGrid(); renderDetail(); };
+      chips.appendChild(b);
+    });
+    g.appendChild(chips); box.appendChild(g);
+  });
+  if(Object.keys(fWirk).length){
+    const g=document.createElement('div'); g.className='fgroup';
+    const lab=document.createElement('div'); lab.className='fl'; lab.textContent='&nbsp;';
+    g.appendChild(lab);
+    const b=document.createElement('button'); b.className='reset'; b.textContent=t('Zurücksetzen','Reset');
+    b.onclick=()=>{ Object.keys(fWirk).forEach(k=>delete fWirk[k]); renderFilters(); renderGrid(); renderDetail(); };
+    g.appendChild(b); box.appendChild(g);
+  }
+}
 function renderGrid(){
   const g=document.getElementById('grid'); g.innerHTML='';
   filtered().forEach(r=>{
@@ -170,7 +302,7 @@ function renderGrid(){
 function renderDetail(){
   const box=document.getElementById('detail'), pb=document.getElementById('pyrBox'), pyr=document.getElementById('pyramid'), bb=document.getElementById('bigBox'), br=document.getElementById('bigr'), lg=document.getElementById('legend');
   const r=ROWS.find(x=>x[0]===sel);
-  if(!r){ box.innerHTML='<div class="empty">'+t('Wähle eine Rosette.','Pick a rosette.')+'</div>'; pb.style.display='none'; bb.style.display='none'; return; }
+  if(!r){ box.innerHTML='<div class="empty">'+t('Wähle eine Rosette.','Pick a rosette.')+'</div>'; pb.style.display='none'; bb.style.display='none'; document.getElementById('wirkBox').style.display='none'; return; }
   box.innerHTML=`<div class="name">${t(r[1],r[2])}</div>
     <div class="meta-line"><b>${t(CAT[r[3]][0],CAT[r[3]][1])}</b> · ${t('Serie','Series')}: ${r[4]}</div>
     <div class="meta-line">${t('Saison','Season')}: ${t(SEASON[r[5]][0],SEASON[r[5]][1])} · ${t('Tageszeit','Time of day')}: ${t(TIME[r[6]][0],TIME[r[6]][1])}</div>`;
@@ -189,6 +321,42 @@ function renderDetail(){
   box.appendChild(pills);
   lg.innerHTML='';
   ['Top','Heart','Base'].forEach(n=>{const s=document.createElement('span');s.innerHTML=`<span class="dot" style="background:#eee"></span>${t(NOTE[n][0],NOTE[n][1])} (Ring)`;lg.appendChild(s);});
+
+  renderWirkung(r);
+}
+function renderWirkung(r){
+  const wb=document.getElementById('wirkBox'), w=document.getElementById('wirk');
+  wb.style.display='block';
+  const prof=wirkProfil(r[7]);
+  let html='';
+  prof.forEach(p=>{
+    const lL=t(p.pair.L[0],p.pair.L[1]), lR=t(p.pair.R[0],p.pair.R[1]);
+    const lPct=Math.round(p.l*100), rPct=Math.round(p.r*100);
+    const max=Math.max(p.l,p.r,0.0001);
+    const lW=Math.max(0,Math.round(p.l/max*50)), rW=Math.max(0,Math.round(p.r/max*50));
+    const winL=p.l>p.r, winR=p.r>p.l;
+    html+=`<div class="pole">
+      <div class="pl"><b class="${winL?'win':''}">${lL} ${lPct}</b><b class="${winR?'win':''}">${rPct} ${lR}</b></div>
+      <div class="track"><div class="mid"></div><div class="trackL" style="width:${lW}%"></div><div class="trackR" style="width:${rW}%"></div></div>
+    </div>`;
+  });
+  /* Ausgleichstext */
+  const strong=prof.filter(p=>Math.abs(p.net)>0.08)
+    .sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
+  let bal='<div class="balance"><div class="lead">'+t('Waage','Balance')+'</div>';
+  if(!strong.length){
+    bal+='<div class="tie">'+t('Ausgeglichen – kein Pol überwiegt.','Balanced – no pole dominates.')+'</div>';
+  } else {
+    strong.slice(0,2).forEach(p=>{
+      const lbl=p.net>0?t(p.pair.L[0],p.pair.L[1]):t(p.pair.R[0],p.pair.R[1]);
+      const oth=p.net>0?t(p.pair.R[0],p.pair.R[1]):t(p.pair.L[0],p.pair.L[1]);
+      bal+=`<div>${lbl}: ${t(WSENT[p.net>0?p.pair.L[0]:p.pair.R[0]][0],WSENT[p.net>0?p.pair.L[0]:p.pair.R[0]][1])}</div>`;
+    });
+  }
+  bal+='</div>';
+  html+=bal;
+  html+=`<div class="poles-note">${t('Balken: Anteil je Pol, zentriert um die Mitte. Werte aus den Zutaten gewichtet (Kopfnote flüchtig, Basisnote grundierend). Traditionelle Räucherkunde, keine medizinische Aussage.','Bars: share per pole, centred on the middle. Values weighted from the ingredients (top note fleeting, base note anchoring). Traditional incense lore, not a medical claim.')}</div>`;
+  w.innerHTML=html;
 }
 function setLang(l){
   lang=l;
@@ -199,8 +367,9 @@ function setLang(l){
   document.querySelector('[data-t=detail]').textContent=t('Mischung','Blend');
   document.querySelector('[data-t=pyr]').textContent=t('Duftpyramide','Scent pyramid');
   document.querySelector('[data-t=rosette]').textContent=t('Rosette','Rosette');
+  document.querySelector('[data-t=wirk]').textContent=t('Wirkungsprofil','Effect profile');
   document.getElementById('footer').textContent=t('Räucher-Atlas · 50 Mischungen · Datenbasis: aromamat_rosetten_tableau.csv','Incense Atlas · 50 blends · Data basis: aromamat_rosetten_tableau.csv');
-  initSelectors(); renderGrid(); renderDetail();
+  initSelectors(); renderFilters(); renderGrid(); renderDetail();
 }
 function initSelectors(){
   fillSelect('catSel',[['',t('Alle Kategorien','All categories')],...uniq(3).map(v=>[v,t(CAT[v][0],CAT[v][1])])],fCat,v=>{fCat=v.target.value;renderGrid();renderDetail();});
@@ -209,7 +378,7 @@ function initSelectors(){
 }
 document.getElementById('btn-de').onclick=()=>setLang(0);
 document.getElementById('btn-en').onclick=()=>setLang(1);
-initSelectors(); renderGrid(); renderDetail();
+initSelectors(); renderFilters(); renderGrid(); renderDetail();
 </script>
 </body>
 </html>
