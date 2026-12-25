@@ -12,7 +12,7 @@
   h1 { font-size:20px; font-weight:700; }
   .sub { color:var(--sub); margin-top:3px; max-width:680px; }
   .lang { display:flex; border:1px solid var(--ink); }
-  .lang button { border:none; background:#fff; padding:4px 12px; cursor:pointer; font-size:12px; }
+  .lang button { border:none; background:#fff; padding:4px 10px; cursor:pointer; font-size:12px; }
   .lang button.on { background:var(--ink); color:#fff; }
   .wrap { display:flex; gap:24px; padding:18px 24px; flex-wrap:wrap; align-items:flex-start; }
   .left { flex:1 1 720px; min-width:340px; }
@@ -33,14 +33,13 @@
   .meta-line b { color:var(--ink); font-weight:600; }
   .pill { display:inline-block; border:1px solid var(--line); padding:2px 8px; margin:2px 4px 2px 0; font-size:11px; background:#fafafa; }
   .pyr .lvl { display:flex; align-items:center; gap:6px; margin:3px 0; }
-  .pyr .lvl .tag { width:64px; text-align:right; font-size:10.5px; color:var(--sub); flex-shrink:0; }
+  .pyr .lvl .tag { width:70px; text-align:right; font-size:10.5px; color:var(--sub); flex-shrink:0; }
   .pyr .lvl .dots { display:flex; flex-wrap:wrap; gap:3px; flex:1; }
   .dot { width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.15); display:inline-block; }
   .bigrosette { margin-top:14px; }
   .bigrosette svg { width:100%; max-width:280px; height:auto; display:block; margin:0 auto; }
   .legend { display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:10px; font-size:11px; color:var(--sub); }
 
-  /* Wirkung als Gegenpole */
   .wirk { margin-top:14px; border-top:1px solid var(--line); padding-top:10px; }
   .wirk h2 { font-size:12px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
   .pole { margin-bottom:12px; }
@@ -56,7 +55,6 @@
   .balance .lead { font-weight:600; font-size:11.5px; margin-bottom:3px; }
   .balance .tie { color:var(--sub); }
 
-  /* Filter-Leiste */
   .filters { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; align-items:flex-start; }
   .fgroup { display:flex; flex-direction:column; gap:4px; }
   .fgroup .fl { font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--sub); }
@@ -66,16 +64,15 @@
   .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
   .reset { border:1px solid var(--ink); background:#fff; font-size:11px; padding:2px 8px; cursor:pointer; }
 
-  /* Mischer */
   .mixer { border-top:2px solid var(--ink); padding:18px 24px 24px; }
   .mixer h2 { font-size:18px; font-weight:700; }
   .mixer .msub { color:var(--sub); font-size:12px; max-width:760px; margin-top:3px; margin-bottom:16px; }
   .mixwrap { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
   .mixleft { flex:1 1 620px; min-width:320px; }
   .mixright { flex:0 1 340px; min-width:300px; border-left:1px solid var(--line); padding-left:20px; }
-  .slothead { display:grid; grid-template-columns:22px 1fr 110px 76px 28px; gap:6px; padding:4px 6px; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--sub); border-bottom:1px solid var(--line); background:#f6f6f6; }
+  .slothead { display:grid; grid-template-columns:22px 1fr 110px 70px 28px; gap:6px; padding:4px 6px; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--sub); border-bottom:1px solid var(--line); background:#f6f6f6; }
   .slots { border:1px solid var(--line); }
-  .slot { display:grid; grid-template-columns:22px 1fr 110px 76px 28px; gap:6px; align-items:center; padding:4px 6px; border-bottom:1px solid var(--line); }
+  .slot { display:grid; grid-template-columns:22px 1fr 110px 70px 28px; gap:6px; align-items:center; padding:4px 6px; border-bottom:1px solid var(--line); }
   .slot:last-child { border-bottom:none; }
   .slot .idx { font-size:10px; color:#999; text-align:right; }
   .slot .swatch { width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.15); display:inline-block; margin-right:5px; vertical-align:-1px; }
@@ -83,7 +80,6 @@
   .slot .note { font-size:10px; color:var(--sub); }
   .slot .rm { border:none; background:#fff; cursor:pointer; color:#999; font-size:14px; line-height:1; }
   .slot .rm:hover { color:var(--ink); }
-  .slot.mine { background:#fafafa; }
   .slot .ro { font-size:11px; color:var(--ink); padding:2px 0; border:1px solid transparent; }
   .mixbtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .mixbtns button { border:1px solid var(--ink); background:#fff; font-size:11px; padding:4px 10px; cursor:pointer; }
@@ -105,9 +101,14 @@
 <header>
   <div>
     <h1 id="title">Räucher-Atlas</h1>
-    <div class="sub" id="subtitle">50 kuratierte Mischungen als Duftrosetten. Ring = Duftnote (Basisnote innen, Kopfnote aussen), Farbe = Zutat. Wähle eine Mischung für Aufbau und Zutatenliste.</div>
+    <div class="sub" id="subtitle"></div>
   </div>
-  <div class="lang"><button id="btn-de" class="on">DE</button><button id="btn-en">EN</button></div>
+  <div class="lang">
+    <button data-lang="de">DE</button>
+    <button data-lang="en">EN</button>
+    <button data-lang="it">IT</button>
+    <button data-lang="fr">FR</button>
+  </div>
 </header>
 
 <div class="wrap">
@@ -121,39 +122,39 @@
     <div class="grid" id="grid"></div>
   </div>
   <div class="right">
-    <h2 data-t="detail">Mischung</h2>
-    <div id="detail"><div class="empty">Wähle eine Rosette.</div></div>
+    <h2 data-t="detail"></h2>
+    <div id="detail"><div class="empty"></div></div>
     <div class="pyr" id="pyrBox" style="display:none">
-      <h2 data-t="pyr">Duftpyramide</h2>
+      <h2 data-t="pyr"></h2>
       <div id="pyramid"></div>
     </div>
     <div class="bigrosette" id="bigBox" style="display:none">
-      <h2 data-t="rosette">Rosette</h2>
+      <h2 data-t="rosette"></h2>
       <div id="bigr"></div>
       <div class="legend" id="legend"></div>
     </div>
     <div class="wirk" id="wirkBox" style="display:none">
-      <h2 data-t="wirk">Wirkungsprofil</h2>
+      <h2 data-t="wirk"></h2>
       <div id="wirk"></div>
     </div>
   </div>
 </div>
 
 <div class="mixer" id="mixer">
-  <h2 id="mixTitle">Eigene Mischung</h2>
-  <div class="msub" id="mixSub">Zutaten auswählen; Duftnote und Duftfamilie kommen fest aus der Zutat, nur das Gewicht (Proportion) ist pro Mischung setzbar. Das Wirkungsprofil wird sofort berechnet – kein Zeilenzuwachs, da die Profile pro Zutat vorliegen.</div>
+  <h2 id="mixTitle"></h2>
+  <div class="msub" id="mixSub"></div>
   <div class="mixwrap">
     <div class="mixleft">
-      <div class="slothead" id="slotHead"><div></div><div data-t="colIng">Zutat</div><div data-t="colNote">Duftnote (fix)</div><div data-t="colProp">Gewicht</div><div></div></div>
+      <div class="slothead" id="slotHead"><div></div><div data-t="colIng"></div><div data-t="colNote"></div><div data-t="colProp"></div><div></div></div>
       <div class="slots" id="slots"></div>
       <div class="mixbtns">
-        <button id="btnAdd">+ Zutat</button>
-        <button id="btnAddHerz" class="dark">+ Herznote</button>
-        <button id="btnClear" class="dark">Leeren</button>
-        <button id="btnSave">Als Mischung übernehmen</button>
+        <button id="btnAdd"></button>
+        <button id="btnAddHerz" class="dark"></button>
+        <button id="btnClear" class="dark"></button>
+        <button id="btnSave"></button>
       </div>
       <div class="mixtools">
-        <span>Filter:</span>
+        <span id="lblFilter"></span>
         <select id="famSel"></select>
         <select id="noteSel"></select>
         <select id="effSel"></select>
@@ -162,14 +163,14 @@
       <div class="matchbox" id="matchBox" style="display:none"></div>
     </div>
     <div class="mixright">
-      <h2 data-t="mixWirk">Wirkung &amp; Balance</h2>
-      <div id="mixWirk"><div class="empty">Noch keine Zutat gewählt.</div></div>
-      <h2 data-t="mixToast" style="margin-top:16px">Duftnote</h2>
+      <h2 data-t="mixWirk"></h2>
+      <div id="mixWirk"></div>
+      <h2 data-t="mixNote" style="margin-top:16px"></h2>
       <div id="mixNote"></div>
     </div>
   </div>
 </div>
-<footer id="footer">Räucher-Atlas · 50 Mischungen · Datenbasis: aromamat_rosetten_tableau.csv</footer>
+<footer id="footer"></footer>
 
 <script>
 /* Daten aus aromamat_rosetten_tableau.csv (294 Zeilen, 50 Blends).
@@ -180,7 +181,7 @@ const ROWS=[
 ["BL002","Geborgene Träume","Sheltered Dreams","sleep","Wellness","winter","night",[["ING006","Rose","Rose","Heart",2,2,"#E8758B",14.38,26.33,9.72],["ING007","Weissdorn","Hawthorn","Heart",2,1,"#C45C5C",15.61,-25.62,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-29.99,-0.71,8.1],["ING008","Styrax","Styrax","Base",1,1,"#8B6914",11.78,7.56,8.1],["ING009","Schlafmohn","Poppy","Base",1,1,"#4A4A4A",-11.78,-7.56,8.1]]],
 ["BL003","Klarer Blick","Clear Vision","clarity","Raunächte","autumn","morning",[["ING010","Holunder","Elder","Heart",2,1,"#F5F5DC",14.38,26.33,8.1],["ING012","Mistel","Mistletoe","Heart",2,1,"#C9D4C5",26.33,-14.38,8.1],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",-14.38,-26.33,8.1],["ING015","Wacholder","Juniper","Heart",2,1,"#3D5C5C",-26.33,14.38,8.1],["ING011","Alraune","Mandrake","Base",1,1,"#8B7355",11.78,7.56,5.73],["ING008","Styrax","Styrax","Base",1,1,"#8B6914",0.66,-13.98,5.73],["ING013","Eibe","Yew","Base",1,1,"#2D4A3E",-12.44,6.42,5.73]]],
 ["BL004","Lichtträger","Light Bearer","comfort","Raunächte","winter","evening",[["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",0.0,46.0,8.1],["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",39.84,-23.0,8.1],["ING020","Kiefernnadeln","Pine Needles","Top",3,1,"#3CB371",-39.84,-23.0,8.1],["ING012","Mistel","Mistletoe","Heart",2,1,"#C9D4C5",14.38,26.33,8.1],["ING017","Efeu","Ivy","Heart",2,1,"#355E3B",26.33,-14.38,8.1],["ING026","Christrose","Christmas Rose","Heart",2,1,"#FFFAFA",-14.38,-26.33,8.1],["ING027","Ysop","Hyssop","Heart",2,1,"#4169E1",-26.33,14.38,8.1],["ING016","Flechten","Lichen","Base",1,1,"#9CA88C",11.78,7.56,4.3],["ING022","Tannenharz","Fir Resin","Base",1,1,"#DAA520",7.56,-11.78,4.3],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",-11.78,-7.56,4.3],["ING024","Kiefernharz","Pine Resin","Base",1,1,"#B8860B",-7.56,11.78,4.3]]],
-["BL005","Wetterklärung","Storm Calmer","cleansing","Reinigung","summer","afternoon",[["ING028","Rainfarn","Tansy","Top",3,1,"#FFD700",0.0,46.0,8.1],["ING030","Johanniskraut","St. John's Wort","Top",3,1,"#FFB347",0.0,-46.0,8.1],["ING029","Königskerze","Mullein","Heart",2,1,"#F0DC82",14.38,26.33,8.1],["ING003","Eisenkraut","Vervain","Heart",2,1,"#6B8FC7",26.33,-14.38,8.1],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",-14.38,-26.33,8.1],["ING002","Wegwarte","Chicory","Heart",2,1,"#6B8FC7",-26.33,14.38,8.1]]],
+["BL005","Wetterklärung","Storm Calmer","cleansing","Reinigung","summer","afternoon",[["ING028","Rainfarn","Tansy","Top",3,1,"#FFD700",0.0,46.0,8.1],["ING030","Johanniskraut","St. John's Wort","Top",3,1,"#FFB347",0.0,-46.0,8.1],["ING029","Königskerze","Mullein","Heart",2,1,"#F0DC82",14.38,26.33,8.1],["ING003","Eisenkraut","Vervain","Heart",2,1,"#5D8A4C",26.33,-14.38,8.1],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",-14.38,-26.33,8.1],["ING002","Wegwarte","Chicory","Heart",2,1,"#6B8FC7",-26.33,14.38,8.1]]],
 ["BL006","Kronenöffnung","Crown Opening","spiritual","Chakra","all-year","dawn",[["ING004","Salbei","Sage","Heart",2,2,"#8A9A5B",14.38,26.33,9.72],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",-14.38,-26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,9.72],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",-11.78,-7.56,8.1]]],
 ["BL007","Waldgeister","Forest Spirits","spiritual","Jahreskreis","spring","dawn",[["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",0.0,46.0,8.1],["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",0.0,-46.0,8.1],["ING006","Rose","Rose","Heart",2,1,"#E8758B",14.38,26.33,8.1],["ING031","Meisterwurz","Masterwort","Base",1,1,"#8B7765",11.78,7.56,8.1],["ING032","Engelwurz","Angelica","Base",1,1,"#C4A484",-11.78,-7.56,8.1]]],
 ["BL008","Tiefenwärme","Deep Warmth","energy","Produktivität","winter","morning",[["ING035","Rosmarin","Rosemary","Top",3,1,"#4A6741",0.0,46.0,8.1],["ING036","Quendel","Wild Thyme","Top",3,1,"#5F9EA0",39.84,23.0,8.1],["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",39.84,-23.0,8.1],["ING021","Lärchennadeln","Larch Needles","Top",3,1,"#90EE90",0.0,-46.0,8.1],["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",-39.84,-23.0,8.1],["ING020","Kiefernnadeln","Pine Needles","Top",3,1,"#3CB371",-39.84,23.0,8.1],["ING033","Schafgarbe","Yarrow","Heart",2,1,"#F5DEB3",14.38,26.33,7.37],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",29.48,-5.54,7.37],["ING006","Rose","Rose","Heart",2,1,"#E8758B",3.84,-29.75,7.37],["ING034","Dost","Oregano","Heart",2,1,"#6B8E23",-27.11,-12.85,7.37],["ING004","Salbei","Sage","Heart",2,1,"#8A9A5B",-20.59,21.81,7.37],["ING032","Engelwurz","Angelica","Base",1,1,"#C4A484",11.78,7.56,2.87],["ING031","Meisterwurz","Masterwort","Base",1,1,"#8B7765",12.44,-6.42,2.87],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",0.66,-13.98,2.87],["ING025","Lärchenharz","Larch Resin","Base",1,1,"#F0E68C",-11.78,-7.56,2.87],["ING022","Tannenharz","Fir Resin","Base",1,1,"#DAA520",-12.44,6.42,2.87],["ING024","Kiefernharz","Pine Resin","Base",1,1,"#B8860B",-0.66,13.98,2.87]]],
@@ -228,25 +229,135 @@ const ROWS=[
 ["BL050","Feier","Celebration","happiness","Rituale","all-year","evening",[["ING052","Kardamom","Cardamom","Top",3,1,"#8FBC8F",0.0,46.0,8.1],["ING069","Zitronenmelisse","Lemon Balm","Top",3,1,"#B4D941",0.0,-46.0,8.1],["ING049","Zimt","Cinnamon","Heart",2,2,"#D2691E",14.38,26.33,9.72],["ING006","Rose","Rose","Heart",2,1,"#E8758B",-14.38,-26.33,8.1],["ING053","Vanille","Vanilla","Base",1,1,"#F3E5AB",11.78,7.56,8.1],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",-11.78,-7.56,8.1]]]
 ];
 
-const CAT={relaxation:["Entspannung","Relaxation"],sleep:["Schlaf","Sleep"],clarity:["Klarheit","Clarity"],comfort:["Trost","Comfort"],cleansing:["Reinigung","Cleansing"],spiritual:["Spirituell","Spiritual"],energy:["Energie","Energy"],ritual:["Ritual","Ritual"],love:["Liebe","Love"],meditation:["Meditation","Meditation"],grounding:["Erdung","Grounding"],happiness:["Freude","Happiness"],dreams:["Träume","Dreams"],prosperity:["Wohlstand","Prosperity"],protection:["Schutz","Protection"],healing:["Heilung","Healing"],creativity:["Kreativität","Creativity"],focus:["Fokus","Focus"]};
-const SEASON={"all-year":["ganzjährig","all-year"],spring:["Frühling","spring"],summer:["Sommer","summer"],autumn:["Herbst","autumn"],winter:["Winter","winter"]};
-const TIME={morning:["Morgen","morning"],afternoon:["Nachmittag","afternoon"],evening:["Abend","evening"],night:["Nacht","night"],dawn:["Morgengrauen","dawn"]};
-const NOTE={Base:["Basisnote","Base note"],Heart:["Herznote","Heart note"],Top:["Kopfnote","Top note"]};
+/* ============ Sprachen ============ */
+const LANGS=["de","en","it","fr"];
+let lang="de";
+
+const UI={
+  title:{de:"Räucher-Atlas",en:"Incense Atlas",it:"Atlante degli incensi",fr:"Atlas des encens"},
+  subtitle:{
+    de:"50 kuratierte Mischungen als Duftrosetten. Ring = Duftnote (Basisnote innen, Kopfnote aussen), Farbe = Zutat. Wähle eine Mischung für Aufbau und Zutatenliste.",
+    en:"50 curated blends as scent rosettes. Ring = scent note (base note inside, top note outside), color = ingredient. Pick a blend for structure and ingredient list.",
+    it:"50 miscele curate come rosette olfattive. Anello = nota olfattiva (nota di base all'interno, nota di testa all'esterno), colore = ingrediente. Scegli una miscela per struttura ed elenco ingredienti.",
+    fr:"50 mélanges sélectionnés en rosaces olfactives. Anneau = note olfactive (note de fond à l'intérieur, note de tête à l'extérieur), couleur = ingrédient. Choisissez un mélange pour la structure et la liste des ingrédients."
+  },
+  detail:{de:"Mischung",en:"Blend",it:"Miscela",fr:"Mélange"},
+  pyr:{de:"Duftpyramide",en:"Scent pyramid",it:"Piramide olfattiva",fr:"Pyramide olfactive"},
+  rosette:{de:"Rosette",en:"Rosette",it:"Rosetta",fr:"Rosace"},
+  wirk:{de:"Wirkungsprofil",en:"Effect profile",it:"Profilo dell'effetto",fr:"Profil d'effet"},
+  pickRosette:{de:"Wähle eine Rosette.",en:"Pick a rosette.",it:"Scegli una rosetta.",fr:"Choisissez une rosace."},
+  series:{de:"Serie",en:"Series",it:"Serie",fr:"Série"},
+  season:{de:"Saison",en:"Season",it:"Stagione",fr:"Saison"},
+  time:{de:"Tageszeit",en:"Time of day",it:"Momento della giornata",fr:"Moment de la journée"},
+  waage:{de:"Waage",en:"Balance",it:"Equilibrio",fr:"Équilibre"},
+  balanced:{de:"Ausgeglichen – kein Pol überwiegt.",en:"Balanced – no pole dominates.",it:"Equilibrato – nessun polo prevale.",fr:"Équilibré – aucun pôle ne domine."},
+  polesNote:{
+    de:"Balken: Anteil je Pol, zentriert um die Mitte. Werte aus den Zutaten gewichtet (Kopfnote flüchtig, Basisnote grundierend). Traditionelle Räucherkunde, keine medizinische Aussage.",
+    en:"Bars: share per pole, centred on the middle. Values weighted from the ingredients (top note fleeting, base note anchoring). Traditional incense lore, not a medical claim.",
+    it:"Barre: quota per polo, centrata sul centro. Valori ponderati dagli ingredienti (nota di testa volatile, nota di base ancorante). Sapere tradizionale degli incensi, non un'affermazione medica.",
+    fr:"Barres : part par pôle, centrée sur le milieu. Valeurs pondérées à partir des ingrédients (note de tête volatile, note de fond ancrante). Savoir traditionnel des encens, pas une affirmation médicale."
+  },
+  mixTitle:{de:"Eigene Mischung",en:"Build your own",it:"Miscela personale",fr:"Créer son mélange"},
+  mixSub:{
+    de:"Zutaten auswählen; Duftnote und Duftfamilie kommen fest aus der Zutat, nur das Gewicht (Proportion) ist pro Mischung setzbar. Das Wirkungsprofil wird sofort berechnet – kein Zeilenzuwachs, da die Profile pro Zutat vorliegen.",
+    en:"Pick ingredients; scent note and family come fixed from the ingredient, only the weight (proportion) is set per blend. The effect profile is computed instantly – no row growth, since profiles exist per ingredient.",
+    it:"Scegli gli ingredienti; nota olfattiva e famiglia provengono fisse dall'ingrediente, solo il peso (proporzione) è impostabile per miscela. Il profilo dell'effetto è calcolato subito – nessuna crescita di righe, poiché i profili esistono per ingrediente.",
+    fr:"Choisissez les ingrédients ; note olfactive et famille proviennent de façon fixe de l'ingrédient, seul le poids (proportion) se règle par mélange. Le profil d'effet est calculé instantanément – aucune croissance de lignes, les profils existant par ingrédient."
+  },
+  colIng:{de:"Zutat",en:"Ingredient",it:"Ingrediente",fr:"Ingrédient"},
+  colNote:{de:"Duftnote (fix)",en:"Scent note (fixed)",it:"Nota olfattiva (fissa)",fr:"Note olfactive (fixe)"},
+  colProp:{de:"Gewicht",en:"Weight",it:"Peso",fr:"Poids"},
+  btnAdd:{de:"+ Zutat",en:"+ Ingredient",it:"+ Ingrediente",fr:"+ Ingrédient"},
+  btnAddHerz:{de:"+ Herznote",en:"+ Heart note",it:"+ Nota di cuore",fr:"+ Note de cœur"},
+  btnClear:{de:"Leeren",en:"Clear",it:"Svuota",fr:"Vider"},
+  btnSave:{de:"Als Mischung übernehmen",en:"Add as blend",it:"Aggiungi come miscela",fr:"Ajouter comme mélange"},
+  filterLbl:{de:"Filter:",en:"Filter:",it:"Filtro:",fr:"Filtre :"},
+  allFam:{de:"Alle Duftfamilien",en:"All families",it:"Tutte le famiglie",fr:"Toutes les familles"},
+  allNote:{de:"Alle Duftnoten",en:"All notes",it:"Tutte le note",fr:"Toutes les notes"},
+  allEff:{de:"Alle Wirkungen",en:"All effects",it:"Tutti gli effetti",fr:"Tous les effets"},
+  nAvail:{de:"Zutaten wählbar",en:"ingredients available",it:"ingredienti disponibili",fr:"ingrédients disponibles"},
+  mixWirk:{de:"Wirkung & Balance",en:"Effect & balance",it:"Effetto & equilibrio",fr:"Effet & équilibre"},
+  mixNote:{de:"Duftnote",en:"Scent notes",it:"Note olfattive",fr:"Notes olfactives"},
+  nonePicked:{de:"Noch keine Zutat gewählt.",en:"No ingredient picked yet.",it:"Nessun ingrediente scelto.",fr:"Aucun ingrédient choisi."},
+  emptyItem:{de:"Noch keine Zutat. \"+ Zutat\" klicken.",en:"No ingredient yet. Click \"+ Ingredient\".",it:"Nessun ingrediente. Clicca \"+ Ingrediente\".",fr:"Aucun ingrédient. Cliquez sur \"+ Ingrédient\"."},
+  pickIng:{de:"– Zutat wählen –",en:"– pick ingredient –",it:"– scegli ingrediente –",fr:"– choisir ingrédient –"},
+  remove:{de:"Entfernen",en:"Remove",it:"Rimuovi",fr:"Retirer"},
+  closest:{de:"Ähnlichste Mischungen im Atlas",en:"Closest blends in the atlas",it:"Miscele più simili nell'atlante",fr:"Mélanges les plus proches dans l'atlas"},
+  closestNote:{de:"Distanz der drei Pol-Netwerte zum aktuellen Entwurf, 0–100 %.",en:"Distance of the three pole nets to the current draft, 0–100 %.",it:"Distanza dei tre valori netti dei poli dallo schizzo attuale, 0–100 %.",fr:"Distance des trois valeurs nettes des pôles par rapport à l'esquisse actuelle, 0–100 %."},
+  appended:{de:"Mischung als {id} angehängt (nur lokal, nicht in der CSV)",en:"Blend appended as {id} (local only, not in the CSV)",it:"Miscela aggiunta come {id} (solo locale, non nel CSV)",fr:"Mélange ajouté comme {id} (local seulement, pas dans le CSV)"},
+  customBlend:{de:"Eigene Mischung",en:"Custom blend",it:"Miscela personale",fr:"Mélange personnel"},
+  customSeries:{de:"Eigene",en:"Custom",it:"Personale",fr:"Personnel"},
+  footer:{de:"Räucher-Atlas · 50 Mischungen · Datenbasis: aromamat_rosetten_tableau.csv",en:"Incense Atlas · 50 blends · Data basis: aromamat_rosetten_tableau.csv",it:"Atlante degli incensi · 50 miscele · Base dati: aromamat_rosetten_tableau.csv",fr:"Atlas des encens · 50 mélanges · Base de données : aromamat_rosetten_tableau.csv"},
+  reset:{de:"Zurücksetzen",en:"Reset",it:"Azzera",fr:"Réinitialiser"},
+  effect:{de:"Wirkung",en:"Effect",it:"Effetto",fr:"Effet"}
+};
+
+const CAT={
+  relaxation:{de:"Entspannung",en:"Relaxation",it:"Rilassamento",fr:"Détente"},
+  sleep:{de:"Schlaf",en:"Sleep",it:"Sonno",fr:"Sommeil"},
+  clarity:{de:"Klarheit",en:"Clarity",it:"Chiarezza",fr:"Clarté"},
+  comfort:{de:"Trost",en:"Comfort",it:"Conforto",fr:"Réconfort"},
+  cleansing:{de:"Reinigung",en:"Cleansing",it:"Purificazione",fr:"Purification"},
+  spiritual:{de:"Spirituell",en:"Spiritual",it:"Spirituale",fr:"Spirituel"},
+  energy:{de:"Energie",en:"Energy",it:"Energia",fr:"Énergie"},
+  ritual:{de:"Ritual",en:"Ritual",it:"Rituale",fr:"Rituel"},
+  love:{de:"Liebe",en:"Love",it:"Amore",fr:"Amour"},
+  meditation:{de:"Meditation",en:"Meditation",it:"Meditazione",fr:"Méditation"},
+  grounding:{de:"Erdung",en:"Grounding",it:"Radicamento",fr:"Ancrage"},
+  happiness:{de:"Freude",en:"Happiness",it:"Gioia",fr:"Joie"},
+  dreams:{de:"Träume",en:"Dreams",it:"Sogni",fr:"Rêves"},
+  prosperity:{de:"Wohlstand",en:"Prosperity",it:"Prosperità",fr:"Prospérité"},
+  protection:{de:"Schutz",en:"Protection",it:"Protezione",fr:"Protection"},
+  healing:{de:"Heilung",en:"Healing",it:"Guarigione",fr:"Guérison"},
+  creativity:{de:"Kreativität",en:"Creativity",it:"Creatività",fr:"Créativité"},
+  focus:{de:"Fokus",en:"Focus",it:"Concentrazione",fr:"Concentration"}
+};
+const SEASON={
+  "all-year":{de:"ganzjährig",en:"all-year",it:"tutto l'anno",fr:"toute l'année"},
+  spring:{de:"Frühling",en:"spring",it:"primavera",fr:"printemps"},
+  summer:{de:"Sommer",en:"summer",it:"estate",fr:"été"},
+  autumn:{de:"Herbst",en:"autumn",it:"autunno",fr:"automne"},
+  winter:{de:"Winter",en:"winter",it:"inverno",fr:"hiver"}
+};
+const TIME={
+  morning:{de:"Morgen",en:"morning",it:"mattina",fr:"matin"},
+  afternoon:{de:"Nachmittag",en:"afternoon",it:"pomeriggio",fr:"après-midi"},
+  evening:{de:"Abend",en:"evening",it:"sera",fr:"soir"},
+  night:{de:"Nacht",en:"night",it:"notte",fr:"nuit"},
+  dawn:{de:"Morgengrauen",en:"dawn",it:"alba",fr:"aube"}
+};
+const NOTE={
+  Base:{de:"Basisnote",en:"Base note",it:"Nota di base",fr:"Note de fond"},
+  Heart:{de:"Herznote",en:"Heart note",it:"Nota di cuore",fr:"Note de cœur"},
+  Top:{de:"Kopfnote",en:"Top note",it:"Nota di testa",fr:"Note de tête"}
+};
 
 /* Duftfamilie je Zutat - aus dem Material abgeleitet (Harz, Holz, Blüte, Kraut, Nadel, Wurzel, Samen, Blatt, Frucht). */
 const FAM={
   "Harz":"Harz","Zedernholz":"Holz","Sandelholz":"Holz","Adlerholz":"Holz","Palo Santo":"Holz","Eichenrinde":"Holz","Birkenblätter":"Blatt","Efeu":"Blatt","Flechten":"Blatt",
   "Lavendel":"Blüte","Rose":"Blüte","Kamille":"Blüte","Holunder":"Blüte","Heidekraut":"Blüte","Silbermantel":"Blüte","Christrose":"Blüte","Ysop":"Kraut","Salbei":"Kraut","Weisser Salbei":"Kraut","Beifuss":"Kraut","Wegwarte":"Kraut","Eisenkraut":"Kraut","Wacholder":"Nadel","Tannennadeln":"Nadel","Fichtennadeln":"Nadel","Kiefernnadeln":"Nadel","Lärchennadeln":"Nadel","Schafgarbe":"Kraut","Dost":"Kraut","Quendel":"Kraut","Thymian":"Kraut","Rosmarin":"Kraut","Zitronenmelisse":"Kraut","Süssgras":"Gras","Königskerze":"Blüte","Rainfarn":"Blüte","Johanniskraut":"Blüte","Mistel":"Blatt","Alraune":"Wurzel","Meisterwurz":"Wurzel","Engelwurz":"Wurzel","Alant":"Wurzel","Baldrian":"Wurzel","Kardamom":"Samen","Sternanis":"Samen","Steppenraute":"Samen","Tonkabohne":"Samen","Nelke":"Gewürz","Zimt":"Gewürz","Vanille":"Frucht","Schlafmohn":"Samen","Weihrauch":"Harz","Myrrhe":"Harz","Styrax":"Harz","Benzoe":"Harz","Copal":"Harz","Dammar":"Harz","Labdanum":"Harz","Opoponax":"Harz","Drachenblut":"Harz","Tannenharz":"Harz","Fichtenharz":"Harz","Kiefernharz":"Harz","Lärchenharz":"Harz","Lorbeer":"Blatt","Eukalyptus":"Blatt","Kampfer":"Harz"
 };
-const FAMCOL={"Harz":"#8B6914","Holz":"#8B4513","Blüte":"#E8758B","Kraut":"#5D8A4C","Nadel":"#228B22","Wurzel":"#8B7765","Samen":"#4A3728","Gewürz":"#D2691E","Blatt":"#355E3B","Gras":"#BDB76B","Frucht":"#F3E5AB"};
+const FAMNAME={
+  Harz:{de:"Harz",en:"Resin",it:"Resina",fr:"Résine"},
+  Holz:{de:"Holz",en:"Wood",it:"Legno",fr:"Bois"},
+  "Blüte":{de:"Blüte",en:"Blossom",it:"Fiore",fr:"Fleur"},
+  Kraut:{de:"Kraut",en:"Herb",it:"Erba",fr:"Herbe"},
+  Nadel:{de:"Nadel",en:"Needle",it:"Ago",fr:"Aiguille"},
+  Wurzel:{de:"Wurzel",en:"Root",it:"Radice",fr:"Racine"},
+  Samen:{de:"Samen",en:"Seed",it:"Seme",fr:"Graine"},
+  "Gewürz":{de:"Gewürz",en:"Spice",it:"Spezia",fr:"Épice"},
+  Blatt:{de:"Blatt",en:"Leaf",it:"Foglia",fr:"Feuille"},
+  Gras:{de:"Gras",en:"Grass",it:"Erba",fr:"Herbe"},
+  Frucht:{de:"Frucht",en:"Fruit",it:"Frutto",fr:"Fruit"}
+};
 
 /* Wirkprofil je Zutat. Drei Gegenpol-Paare, Werte 0-3 je Pol (3 = stark).
    Herleitung: traditionelle Räucherkunde / Aromatherapie-Literatur (u. a. Fischer-Rizzi, Kinkele, Chevalier & Gheerbrant)
    und Duftcharakter des Materials. Keine pharmakologische Aussage - Beschreibung der überlieferten Wirkrichtung. */
 const PAIRS=[
-  {key:"ruhe",   L:["beruhigt","calms"],      R:["belebt","enlivens"]},
-  {key:"klaren", L:["klärt","clears"],        R:["erdet","grounds"]},
-  {key:"nähe",   L:["öffnet","opens"],        R:["schützt","protects"]}
+  {key:"ruhe",   L:{de:"beruhigt",en:"calms",it:"calma",fr:"apaise"},        R:{de:"belebt",en:"enlivens",it:"vivifica",fr:"stimule"}},
+  {key:"klaren", L:{de:"klärt",en:"clears",it:"schiarisce",fr:"éclaircit"},   R:{de:"erdet",en:"grounds",it:"radica",fr:"ancre"}},
+  {key:"nähe",   L:{de:"öffnet",en:"opens",it:"apre",fr:"ouvre"},            R:{de:"schützt",en:"protects",it:"protegge",fr:"protège"}}
 ];
 const W={
   "Lavendel":[3,0,0,1,0,0],"Wegwarte":[2,0,1,1,0,0],"Eisenkraut":[1,1,1,0,0,0],"Salbei":[1,1,2,0,0,0],"Silbermantel":[2,0,0,1,0,0],
@@ -266,18 +377,18 @@ const W={
   "Lorbeer":[0,1,1,0,0,0],"Opoponax":[2,0,0,2,1,0],"Adlerholz":[1,1,1,2,1,0],"Palo Santo":[1,1,2,2,0,0],"Thymian":[0,2,2,0,0,1],"Dammar":[0,0,0,1,1,0]
 };
 const WSENT={
-  beruhigt:["Beruhigt und lässt den Atem länger werden.","Calming – lets the breath settle."],
-  belebt:["Belebt und mobilisiert – statt zu beruhigen.","Enlivening and mobilising rather than calming."],
-  "klärt":["Klart den Raum und den Kopf.","Clears the room and the head."],
-  erdet:["Erdet und gibt Halt.","Grounds and anchors."],
-  "öffnet":["Öffnet und lockert – gut für Alles, was fliessen soll.","Opens and loosens – good for anything that should flow."],
-  "schützt":["Schützt und stärkt die Grenze.","Protects and firms the boundary."]
+  beruhigt:{de:"Beruhigt und lässt den Atem länger werden.",en:"Calming – lets the breath settle.",it:"Calma e allunga il respiro.",fr:"Apaise et allonge le souffle."},
+  belebt:{de:"Belebt und mobilisiert – statt zu beruhigen.",en:"Enlivening and mobilising rather than calming.",it:"Vivifica e mobilita – invece di calmare.",fr:"Stimule et mobilise plutôt que d'apaiser."},
+  "klärt":{de:"Klart den Raum und den Kopf.",en:"Clears the room and the head.",it:"Schiarisce l'ambiente e la mente.",fr:"Éclaircit la pièce et l'esprit."},
+  erdet:{de:"Erdet und gibt Halt.",en:"Grounds and anchors.",it:"Radica e dà stabilità.",fr:"Ancre et donne de la tenue."},
+  "öffnet":{de:"Öffnet und lockert – gut für Alles, was fliessen soll.",en:"Opens and loosens – good for anything that should flow.",it:"Apre e scioglie – bene per tutto ciò che deve fluire.",fr:"Ouvre et détend – bon pour tout ce qui doit circuler."},
+  "schützt":{de:"Schützt und stärkt die Grenze.",en:"Protects and firms the boundary.",it:"Protegge e rafforza il confine.",fr:"Protège et renforce la limite."}
 };
 
-let lang=0, sel=null, fCat='', fSeason='', fTime='';
+let sel=null, fCat='', fSeason='', fTime='';
 const fWirk={};
-const t=(de,en)=>lang?en:de;
 const NS='http://www.w3.org/2000/svg';
+const t = (k) => (UI[k] && UI[k][lang]) || (UI[k] && UI[k].de) || k;
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
 
 /* Gewichtung eines Zutats im Profil: Top flüchtig, Heart tragend, Base grundierend.
@@ -330,14 +441,14 @@ function renderFilters(){
   const box=document.getElementById('wirkFilters'); box.innerHTML='';
   PAIRS.forEach(p=>{
     const g=document.createElement('div'); g.className='fgroup';
-    const lab=document.createElement('div'); lab.className='fl'; lab.textContent=t('Wirkung','Effect');
+    const lab=document.createElement('div'); lab.className='fl'; lab.textContent=t('effect');
     g.appendChild(lab);
     const chips=document.createElement('div'); chips.className='fchips';
     [[p.L,"0"],[p.R,"1"]].forEach(([lbl,side])=>{
       const key=p.key+":"+side;
       const b=document.createElement('button');
       b.className='chip'+(fWirk[key]?' on':'');
-      b.textContent=t(lbl[0],lbl[1]);
+      b.textContent=lbl[lang]||lbl.de;
       b.onclick=()=>{ fWirk[key]?delete fWirk[key]:fWirk[key]=true; renderFilters(); renderGrid(); renderDetail(); };
       chips.appendChild(b);
     });
@@ -347,7 +458,7 @@ function renderFilters(){
     const g=document.createElement('div'); g.className='fgroup';
     const lab=document.createElement('div'); lab.className='fl'; lab.textContent='&nbsp;';
     g.appendChild(lab);
-    const b=document.createElement('button'); b.className='reset'; b.textContent=t('Zurücksetzen','Reset');
+    const b=document.createElement('button'); b.className='reset'; b.textContent=t('reset');
     b.onclick=()=>{ Object.keys(fWirk).forEach(k=>delete fWirk[k]); renderFilters(); renderGrid(); renderDetail(); };
     g.appendChild(b); box.appendChild(g);
   }
@@ -366,15 +477,15 @@ function renderGrid(){
 function renderDetail(){
   const box=document.getElementById('detail'), pb=document.getElementById('pyrBox'), pyr=document.getElementById('pyramid'), bb=document.getElementById('bigBox'), br=document.getElementById('bigr'), lg=document.getElementById('legend');
   const r=ROWS.find(x=>x[0]===sel);
-  if(!r){ box.innerHTML='<div class="empty">'+t('Wähle eine Rosette.','Pick a rosette.')+'</div>'; pb.style.display='none'; bb.style.display='none'; document.getElementById('wirkBox').style.display='none'; return; }
+  if(!r){ box.innerHTML='<div class="empty">'+t('pickRosette')+'</div>'; pb.style.display='none'; bb.style.display='none'; document.getElementById('wirkBox').style.display='none'; return; }
   box.innerHTML=`<div class="name">${t(r[1],r[2])}</div>
-    <div class="meta-line"><b>${t(CAT[r[3]][0],CAT[r[3]][1])}</b> · ${t('Serie','Series')}: ${r[4]}</div>
-    <div class="meta-line">${t('Saison','Season')}: ${t(SEASON[r[5]][0],SEASON[r[5]][1])} · ${t('Tageszeit','Time of day')}: ${t(TIME[r[6]][0],TIME[r[6]][1])}</div>`;
+    <div class="meta-line"><b>${CAT[r[3]][lang]||CAT[r[3]].en}</b> · ${t('series')}: ${r[4]}</div>
+    <div class="meta-line">${t('season')}: ${SEASON[r[5]][lang]||SEASON[r[5]].en} · ${t('time')}: ${TIME[r[6]][lang]||TIME[r[6]].en}</div>`;
   pb.style.display='block'; pyr.innerHTML='';
   ['Top','Heart','Base'].forEach(note=>{
     const ings=r[7].filter(g=>g[3]===note);
     const lvl=document.createElement('div'); lvl.className='lvl';
-    lvl.innerHTML=`<div class="tag">${t(NOTE[note][0],NOTE[note][1])}</div>`;
+    lvl.innerHTML=`<div class="tag">${NOTE[note][lang]||NOTE[note].en}</div>`;
     const dd=document.createElement('div'); dd.className='dots';
     ings.forEach(g=>{const d=document.createElement('span');d.className='dot';d.style.background=g[6];d.title=t(g[1],g[2]);dd.appendChild(d);});
     lvl.appendChild(dd); pyr.appendChild(lvl);
@@ -384,7 +495,7 @@ function renderDetail(){
   r[7].forEach(g=>{const p=document.createElement('span');p.className='pill';p.innerHTML=`<span class="dot" style="background:${g[6]};width:8px;height:8px;margin-right:4px"></span>${t(g[1],g[2])}`;pills.appendChild(p);});
   box.appendChild(pills);
   lg.innerHTML='';
-  ['Top','Heart','Base'].forEach(n=>{const s=document.createElement('span');s.innerHTML=`<span class="dot" style="background:#eee"></span>${t(NOTE[n][0],NOTE[n][1])} (Ring)`;lg.appendChild(s);});
+  ['Top','Heart','Base'].forEach(n=>{const s=document.createElement('span');s.innerHTML=`<span class="dot" style="background:#eee"></span>${NOTE[n][lang]||NOTE[n].en} (Ring)`;lg.appendChild(s);});
 
   renderWirkung(r);
 }
@@ -396,7 +507,7 @@ function poleHTML(prof){
   const strong=prof.filter(p=>Math.abs(p.net)>0.08).sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
   let html='';
   prof.forEach(p=>{
-    const lL=t(p.pair.L[0],p.pair.L[1]), lR=t(p.pair.R[0],p.pair.R[1]);
+    const lL=p.pair.L[lang]||p.pair.L.de, lR=p.pair.R[lang]||p.pair.R.de;
     const lPct=Math.round(p.l*100), rPct=Math.round(p.r*100);
     const max=Math.max(p.l,p.r,0.0001);
     const lW=Math.max(0,Math.round(p.l/max*50)), rW=Math.max(0,Math.round(p.r/max*50));
@@ -406,50 +517,60 @@ function poleHTML(prof){
       <div class="track"><div class="mid"></div><div class="trackL" style="width:${lW}%"></div><div class="trackR" style="width:${rW}%"></div></div>
     </div>`;
   });
-  let bal='<div class="balance"><div class="lead">'+t('Waage','Balance')+'</div>';
+  let bal='<div class="balance"><div class="lead">'+t('waage')+'</div>';
   if(!strong.length){
-    bal+='<div class="tie">'+t('Ausgeglichen – kein Pol überwiegt.','Balanced – no pole dominates.')+'</div>';
+    bal+='<div class="tie">'+t('balanced')+'</div>';
   } else {
     strong.slice(0,2).forEach(p=>{
-      const lbl=p.net>0?t(p.pair.L[0],p.pair.L[1]):t(p.pair.R[0],p.pair.R[1]);
-      bal+=`<div>${lbl}: ${t(WSENT[p.net>0?p.pair.L[0]:p.pair.R[0]][0],WSENT[p.net>0?p.pair.L[0]:p.pair.R[0]][1])}</div>`;
+      const k=p.net>0?p.pair.L:p.pair.R;
+      bal+=`<div>${k[lang]||k.de}: ${(WSENT[k.de]||WSENT[pairKey(p,true)])[lang]}</div>`;
     });
   }
   bal+='</div>';
   html+=bal;
-  html+=`<div class="poles-note">${t('Balken: Anteil je Pol, zentriert um die Mitte. Werte aus den Zutaten gewichtet (Kopfnote flüchtig, Basisnote grundierend). Traditionelle Räucherkunde, keine medizinische Aussage.','Bars: share per pole, centred on the middle. Values weighted from the ingredients (top note fleeting, base note anchoring). Traditional incense lore, not a medical claim.')}</div>`;
+  html+=`<div class="poles-note">${t('polesNote')}</div>`;
   return html;
+}
+function pairKey(p,left){ return ""; }
+
+function applyStaticTexts(){
+  document.getElementById('title').textContent=t('title');
+  document.getElementById('subtitle').textContent=t('subtitle');
+  document.querySelector('[data-t=detail]').textContent=t('detail');
+  document.querySelector('[data-t=pyr]').textContent=t('pyr');
+  document.querySelector('[data-t=rosette]').textContent=t('rosette');
+  document.querySelector('[data-t=wirk]').textContent=t('wirk');
+  document.querySelector('[data-t=mixWirk]').textContent=t('mixWirk');
+  document.querySelector('[data-t=mixNote]').textContent=t('mixNote');
+  document.querySelector('[data-t=colIng]').textContent=t('colIng');
+  document.querySelector('[data-t=colNote]').textContent=t('colNote');
+  document.querySelector('[data-t=colProp]').textContent=t('colProp');
+  document.getElementById('mixTitle').textContent=t('mixTitle');
+  document.getElementById('mixSub').textContent=t('mixSub');
+  document.getElementById('btnAdd').textContent=t('btnAdd');
+  document.getElementById('btnAddHerz').textContent=t('btnAddHerz');
+  document.getElementById('btnClear').textContent=t('btnClear');
+  document.getElementById('btnSave').textContent=t('btnSave');
+  document.getElementById('lblFilter').textContent=t('filterLbl');
+  document.getElementById('footer').textContent=t('footer');
 }
 function setLang(l){
   lang=l;
-  document.getElementById('btn-de').classList.toggle('on',l===0);
-  document.getElementById('btn-en').classList.toggle('on',l===1);
-  document.getElementById('title').textContent=t('Räucher-Atlas','Incense Atlas');
-  document.getElementById('subtitle').textContent=t('50 kuratierte Mischungen als Duftrosetten. Ring = Duftnote (Basisnote innen, Kopfnote aussen), Farbe = Zutat. Wähle eine Mischung für Aufbau und Zutatenliste.','50 curated blends as scent rosettes. Ring = scent note (base note inside, top note outside), color = ingredient. Pick a blend for structure and ingredient list.');
-  document.querySelector('[data-t=detail]').textContent=t('Mischung','Blend');
-  document.querySelector('[data-t=pyr]').textContent=t('Duftpyramide','Scent pyramid');
-  document.querySelector('[data-t=rosette]').textContent=t('Rosette','Rosette');
-  document.querySelector('[data-t=wirk]').textContent=t('Wirkungsprofil','Effect profile');
-  document.querySelector('[data-t=mixWirk]').textContent=t('Wirkung & Balance','Effect & balance');
-  document.querySelector('[data-t=mixToast]').textContent=t('Duftnote','Scent notes');
-  document.querySelector('[data-t=colIng]').textContent=t('Zutat','Ingredient');
-  document.querySelector('[data-t=colNote]').textContent=t('Duftnote (fix)','Scent note (fixed)');
-  document.querySelector('[data-t=colProp]').textContent=t('Gewicht','Weight');
-  document.getElementById('mixTitle').textContent=t('Eigene Mischung','Build your own');
-  document.getElementById('mixSub').textContent=t('Zutaten auswählen; Duftnote und Duftfamilie kommen fest aus der Zutat, nur das Gewicht (Proportion) ist pro Mischung setzbar. Das Wirkungsprofil wird sofort berechnet – kein Zeilenzuwachs, da die Profile pro Zutat vorliegen.','Pick ingredients; scent note and family come fixed from the ingredient, only the weight (proportion) is set per blend. The effect profile is computed instantly – no row growth, since profiles exist per ingredient.');
-  document.getElementById('footer').textContent=t('Räucher-Atlas · 50 Mischungen · Datenbasis: aromamat_rosetten_tableau.csv','Incense Atlas · 50 blends · Data basis: aromamat_rosetten_tableau.csv');
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  document.documentElement.lang=l;
+  applyStaticTexts();
   initSelectors(); renderFilters(); renderGrid(); renderDetail(); initMixer();
 }
 function initSelectors(){
-  fillSelect('catSel',[['',t('Alle Kategorien','All categories')],...uniq(3).map(v=>[v,t(CAT[v][0],CAT[v][1])])],fCat,v=>{fCat=v.target.value;renderGrid();renderDetail();});
-  fillSelect('seasonSel',[['',t('Alle Jahreszeiten','All seasons')],...uniq(5).map(v=>[v,t(SEASON[v][0],SEASON[v][1])])],fSeason,v=>{fSeason=v.target.value;renderGrid();renderDetail();});
-  fillSelect('timeSel',[['',t('Alle Tageszeiten','All times')],...uniq(6).map(v=>[v,t(TIME[v][0],TIME[v][1])])],fTime,v=>{fTime=v.target.value;renderGrid();renderDetail();});
+  fillSelect('catSel',[['',lang==='de'?'Alle Kategorien':lang==='it'?'Tutte le categorie':lang==='fr'?'Toutes les catégories':'All categories'],...uniq(3).map(v=>[v,(CAT[v]&&CAT[v][lang])||v])],fCat,v=>{fCat=v.target.value;renderGrid();renderDetail();});
+  fillSelect('seasonSel',[['',lang==='de'?'Alle Jahreszeiten':lang==='it'?'Tutte le stagioni':lang==='fr'?'Toutes les saisons':'All seasons'],...uniq(5).map(v=>[v,(SEASON[v]&&SEASON[v][lang])||v])],fSeason,v=>{fSeason=v.target.value;renderGrid();renderDetail();});
+  fillSelect('timeSel',[['',lang==='de'?'Alle Tageszeiten':lang==='it'?'Tutti i momenti':lang==='fr'?'Tous les moments':'All times'],...uniq(6).map(v=>[v,(TIME[v]&&TIME[v][lang])||v])],fTime,v=>{fTime=v.target.value;renderGrid();renderDetail();});
 }
 
 /* ============ Mischer ============ */
 const ING_POOL=[];
 (function(){const seen=new Set();ROWS.forEach(r=>r[7].forEach(g=>{if(seen.has(g[0]))return;seen.add(g[0]);ING_POOL.push(g);}));ING_POOL.sort((a,b)=>a[1].localeCompare(b[1],"de"));})();
-let slots=[]; /* [{ing, prop}] – Note kommt aus ing[3], nicht aus dem Slot */
+let slots=[];
 const mixState={fam:'',note:'',eff:''};
 
 function famOf(g){return FAM[g[1]]||FAM[g[2]]||"";}
@@ -467,16 +588,16 @@ function ingOpts(){
 }
 function initMixer(){
   const fams=[...new Set(ING_POOL.map(famOf).filter(Boolean))].sort();
-  fillSelect('famSel',[['',t('Alle Duftfamilien','All families')],...fams.map(f=>[f,t(f,f)])],mixState.fam,v=>{mixState.fam=v.target.value;renderSlots();updateMixCount();});
-  fillSelect('noteSel',[['',t('Alle Duftnoten','All notes')],['Top',t('Kopfnote','Top')],['Heart',t('Herznote','Heart')],['Base',t('Basisnote','Base')]],mixState.note,v=>{mixState.note=v.target.value;renderSlots();updateMixCount();});
-  const effOpts=[['',t('Alle Wirkungen','All effects')]];
-  PAIRS.forEach(p=>{effOpts.push([p.key+":0",t(p.L[0],p.L[1])]);effOpts.push([p.key+":1",t(p.R[0],p.R[1])]);});
+  fillSelect('famSel',[['',t('allFam')],...fams.map(f=>[f,(FAMNAME[f]&&FAMNAME[f][lang])||f])],mixState.fam,v=>{mixState.fam=v.target.value;renderSlots();updateMixCount();});
+  fillSelect('noteSel',[['',t('allNote')],['Top',NOTE.Top[lang]],['Heart',NOTE.Heart[lang]],['Base',NOTE.Base[lang]]],mixState.note,v=>{mixState.note=v.target.value;renderSlots();updateMixCount();});
+  const effOpts=[['',t('allEff')]];
+  PAIRS.forEach(p=>{effOpts.push([p.key+":0",p.L[lang]||p.L.de]);effOpts.push([p.key+":1",p.R[lang]||p.R.de]);});
   fillSelect('effSel',effOpts,mixState.eff,v=>{mixState.eff=v.target.value;renderSlots();updateMixCount();});
-  renderSlots(); updateMixCount();
+  renderSlots(); updateMixCount(); renderMixFeedback();
 }
 function updateMixCount(){
   const n=ingOpts().length;
-  document.getElementById('mixCount').textContent=t(n+' Zutaten wählbar',''+n+' ingredients available');
+  document.getElementById('mixCount').textContent=n+' '+t('nAvail');
 }
 function makeSlotRow(s,i){
   const row=document.createElement('div'); row.className='slot';
@@ -487,7 +608,7 @@ function makeSlotRow(s,i){
   const sel=document.createElement('select');
   const cur=s?s.ing[0]:'';
   const opts=ingOpts();
-  sel.appendChild(Object.assign(document.createElement('option'),{value:'',textContent:t('– Zutat wählen –','– pick ingredient –')}));
+  sel.appendChild(Object.assign(document.createElement('option'),{value:'',textContent:t('pickIng')}));
   opts.forEach(g=>sel.appendChild(Object.assign(document.createElement('option'),{value:g[0],textContent:t(g[1],g[2])})));
   if(cur && !opts.some(g=>g[0]===cur)){
     const g=ING_POOL.find(x=>x[0]===cur); if(g) sel.appendChild(Object.assign(document.createElement('option'),{value:g[0],textContent:t(g[1],g[2])}));
@@ -503,7 +624,7 @@ function makeSlotRow(s,i){
 
   /* Duftnote: FEST aus der Zutat – nur Anzeige, kein editierbares Feld */
   const note=document.createElement('div'); note.className='ro';
-  note.textContent = s ? t(NOTE[s.ing[3]][0],NOTE[s.ing[3]][1]) : '—';
+  note.textContent = s ? (NOTE[s.ing[3]][lang]||NOTE[s.ing[3]].en) : '—';
   row.appendChild(note);
 
   const prop=document.createElement('select'); prop.className='note';
@@ -513,7 +634,7 @@ function makeSlotRow(s,i){
   row.appendChild(prop);
 
   const rm=document.createElement('button'); rm.className='rm'; rm.textContent='×';
-  rm.title=t('Entfernen','Remove');
+  rm.title=t('remove');
   rm.onclick=()=>{ slots.splice(i,1); renderSlots(); renderMixFeedback(); };
   row.appendChild(rm);
   return row;
@@ -523,7 +644,7 @@ function renderSlots(){
   slots.forEach((s,i)=>box.appendChild(makeSlotRow(s,i)));
   if(!slots.length){
     const empty=document.createElement('div'); empty.className='slot';
-    empty.innerHTML=`<div class="idx"></div><div class="kid" style="grid-column:2/6">${t('Noch keine Zutat. "+ Zutat" klicken.','No ingredient yet. Click "+ Ingredient".')}</div>`;
+    empty.innerHTML=`<div class="idx"></div><div class="kid" style="grid-column:2/6">${t('emptyItem')}</div>`;
     box.appendChild(empty);
   }
 }
@@ -537,7 +658,7 @@ function mixIngs(){
 function renderMixFeedback(){
   const box=document.getElementById('mixWirk');
   const ings=mixIngs();
-  if(!ings.length){ box.innerHTML='<div class="empty">'+t('Noch keine Zutat gewählt.','No ingredient picked yet.')+'</div>'; document.getElementById('mixNote').innerHTML=''; document.getElementById('matchBox').style.display='none'; return; }
+  if(!ings.length){ box.innerHTML='<div class="empty">'+t('nonePicked')+'</div>'; document.getElementById('mixNote').innerHTML=''; document.getElementById('matchBox').style.display='none'; return; }
   box.innerHTML=poleHTML(wirkProfil(ings));
 
   const bands={Top:0,Heart:0,Base:0}; let tot=0;
@@ -545,7 +666,7 @@ function renderMixFeedback(){
   let nh='';
   ['Top','Heart','Base'].forEach(n=>{
     const pct=Math.round(bands[n]/(tot||1)*100);
-    nh+=`<div class="pole"><div class="pl"><span>${t(NOTE[n][0],NOTE[n][1])}</span><b>${pct}%</b></div><div class="track"><div class="trackL" style="width:${pct}%"></div></div></div>`;
+    nh+=`<div class="pole"><div class="pl"><span>${NOTE[n][lang]}</span><b>${pct}%</b></div><div class="track"><div class="trackL" style="width:${pct}%"></div></div></div>`;
   });
   document.getElementById('mixNote').innerHTML=nh;
 
@@ -557,12 +678,12 @@ function renderMixFeedback(){
   }).sort((a,b)=>b.sim-a.sim).slice(0,3);
   const mb=document.getElementById('matchBox');
   mb.style.display='block';
-  let h=`<div class="lead">${t('Ähnlichste Mischungen im Atlas','Closest blends in the atlas')}</div>`;
+  let h=`<div class="lead">${t('closest')}</div>`;
   scored.forEach(s=>{
     const pct=Math.round(s.sim*100);
     h+=`<div class="matchrow"><span class="nm">${esc(t(s.r[1],s.r[2]))}</span><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>`;
   });
-  h+=`<div class="kid" style="margin-top:6px">${t('Distanz der drei Pol-Netwerte zum aktuellen Entwurf, 0–100 %.','Distance of the three pole nets to the current draft, 0–100 %.')}</div>`;
+  h+=`<div class="kid" style="margin-top:6px">${t('closestNote')}</div>`;
   mb.innerHTML=h;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -579,8 +700,7 @@ document.getElementById('btnClear').onclick=()=>{ slots=[]; renderSlots(); rende
 document.getElementById('btnSave').onclick=()=>{
   const ings=mixIngs(); if(!ings.length) return;
   const id='BL'+(ROWS.length+1).toString().padStart(3,'0');
-  const r=[id, t('Eigene Mischung','Custom blend')+' '+ROWS.length, 'Custom blend '+ROWS.length, 'relaxation', t('Eigene','Custom'), 'all-year', 'evening', ings];
-  /* Geometrie für die Rosette ableiten: Ring = Note (fest), Winkel gleichverteilt */
+  const r=[id, t('customBlend')+' '+ROWS.length, 'Custom blend '+ROWS.length, 'relaxation', t('customSeries'), 'all-year', 'evening', ings];
   const perNote={Top:[],Heart:[],Base:[]};
   ings.forEach(g=>perNote[g[3]].push(g));
   ['Base','Heart','Top'].forEach(n=>{
@@ -597,12 +717,16 @@ document.getElementById('btnSave').onclick=()=>{
   ROWS.push(r);
   sel=id;
   renderGrid(); renderDetail();
-  document.getElementById('mixCount').textContent=t('Mischung als '+id+' angehängt (nur lokal, nicht in der CSV)','Blend appended as '+id+' (local only, not in the CSV)');
+  document.getElementById('mixCount').textContent=t('appended').replace('{id}',id);
 };
 
-document.getElementById('btn-de').onclick=()=>setLang(0);
-document.getElementById('btn-en').onclick=()=>setLang(1);
-initSelectors(); renderFilters(); renderGrid(); renderDetail(); initMixer(); renderMixFeedback();
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+
+/* Standard = Browsersprache, sonst DE */
+(function(){
+  const n=(navigator.language||navigator.userLanguage||'de').toLowerCase().slice(0,2);
+  setLang(LANGS.indexOf(n)>=0 ? n : 'de');
+})();
 </script>
 </body>
 </html>
