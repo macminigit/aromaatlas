@@ -54,6 +54,9 @@
   .balance { margin-top:10px; font-size:11px; color:#333; line-height:1.45; padding-top:8px; border-top:1px dotted var(--line); }
   .balance .lead { font-weight:600; font-size:11.5px; margin-bottom:3px; }
   .balance .tie { color:var(--sub); }
+  .effchips { margin-top:10px; display:flex; flex-wrap:wrap; gap:4px; }
+  .effchip { border:1px solid var(--line); font-size:10.5px; padding:1px 7px; background:#fff; }
+  .efflab { font-size:10px; color:var(--sub); margin-top:1px; }
 
   .filters { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; align-items:flex-start; }
   .fgroup { display:flex; flex-direction:column; gap:4px; }
@@ -145,6 +148,14 @@
   <div class="msub" id="mixSub"></div>
   <div class="mixwrap">
     <div class="mixleft">
+      <!-- Filter zuerst: erst den Pool eingrenzen, dann Zutaten wählen -->
+      <div class="mixtools" style="margin-top:0;margin-bottom:10px">
+        <span id="lblFilter"></span>
+        <select id="famSel"></select>
+        <select id="noteSel"></select>
+        <select id="effSel"></select>
+        <span id="mixCount" class="kid"></span>
+      </div>
       <div class="slothead" id="slotHead"><div></div><div data-t="colIng"></div><div data-t="colNote"></div><div data-t="colProp"></div><div></div></div>
       <div class="slots" id="slots"></div>
       <div class="mixbtns">
@@ -152,13 +163,6 @@
         <button id="btnAddHerz" class="dark"></button>
         <button id="btnClear" class="dark"></button>
         <button id="btnSave"></button>
-      </div>
-      <div class="mixtools">
-        <span id="lblFilter"></span>
-        <select id="famSel"></select>
-        <select id="noteSel"></select>
-        <select id="effSel"></select>
-        <span id="mixCount" class="kid"></span>
       </div>
       <div class="matchbox" id="matchBox" style="display:none"></div>
     </div>
@@ -173,74 +177,157 @@
 <footer id="footer"></footer>
 
 <script>
-/* Daten aus aromamat_rosetten_tableau.csv (294 Zeilen, 50 Blends).
-   Format je Blend: [Blend_ID, DE, EN, Category, Series, Season, Time_of_Day, [Zutaten]]
-   Zutat: [ID, DE, EN, Note(Top/Heart/Base), RingOrder, Proportion, HEX, X, Y, DotSize] */
+/* ============================================================
+   DATEN – Stand: AromAMat (Tableau Cloud infowiss) 04.12.2026
+   Quelle der Zutaten-/Blend-Daten: aromamat_rosetten_tableau
+   Quelle der Polwerte: Ingredient_Poles.csv (aus den 13 Effekten
+   der Bowl-Parameter abgeleitet – SETZUNG, nicht Herstellerangabe)
+   ============================================================ */
+
+/* 70 Zutaten: [ID, DE, EN, Note, Familie, HEX, pol_beruhigt, pol_belebt,
+   pol_klärt, pol_erdet, pol_öffnet, pol_schützt, NichtPolEffekte] */
+const ING=[
+["ING001","Lavendel","Lavender","Heart","Blüte","#9B7BB8",3,0,0,1,0,0,""],
+["ING002","Wegwarte","Chicory","Heart","Kraut","#6B8FC7",2,0,1,1,0,0,""],
+["ING003","Eisenkraut","Vervain","Heart","Kraut","#5D8A4C",1,1,1,0,0,0,""],
+["ING004","Salbei","Sage","Heart","Kraut","#8A9A5B",1,1,2,0,0,0,""],
+["ING005","Silbermantel","Lady's Mantle","Heart","Blüte","#A8C686",2,0,0,1,0,0,""],
+["ING006","Rose","Rose","Heart","Blüte","#E8758B",2,0,0,0,3,0,""],
+["ING007","Weissdorn","Hawthorn","Heart","Kraut","#C45C5C",1,1,0,1,2,0,""],
+["ING008","Styrax","Styrax","Base","Harz","#8B6914",2,0,0,2,0,1,""],
+["ING009","Schlafmohn","Poppy","Base","Samen","#4A4A4A",3,0,0,1,0,0,"Dreams"],
+["ING010","Holunder","Elder","Heart","Blüte","#F5F5DC",1,0,1,0,0,0,""],
+["ING011","Alraune","Mandrake","Base","Wurzel","#8B7355",1,0,1,3,0,0,""],
+["ING012","Mistel","Mistletoe","Heart","Blatt","#C9D4C5",1,1,1,1,1,0,""],
+["ING013","Eibe","Yew","Base","Holz","#2D4A3E",1,0,1,2,0,0,""],
+["ING014","Beifuss","Mugwort","Heart","Kraut","#6B7B5C",0,1,2,1,1,0,"Dreams"],
+["ING015","Wacholder","Juniper","Heart","Nadel","#3D5C5C",0,2,2,1,0,1,""],
+["ING016","Flechten","Lichen","Base","Blatt","#9CA88C",0,1,1,2,0,0,""],
+["ING017","Efeu","Ivy","Heart","Blatt","#355E3B",1,1,0,1,0,0,""],
+["ING018","Tannennadeln","Fir Needles","Top","Nadel","#228B22",1,2,1,2,0,0,""],
+["ING019","Fichtennadeln","Spruce Needles","Top","Nadel","#2E8B57",1,2,1,2,0,0,""],
+["ING020","Kiefernnadeln","Pine Needles","Top","Nadel","#3CB371",1,2,1,2,0,0,""],
+["ING021","Lärchennadeln","Larch Needles","Top","Nadel","#90EE90",0,2,0,1,0,0,""],
+["ING022","Tannenharz","Fir Resin","Base","Harz","#DAA520",0,1,0,2,0,1,""],
+["ING023","Fichtenharz","Spruce Resin","Base","Harz","#CD853F",0,1,0,2,0,1,""],
+["ING024","Kiefernharz","Pine Resin","Base","Harz","#B8860B",0,1,0,2,0,1,""],
+["ING025","Lärchenharz","Larch Resin","Base","Harz","#F0E68C",0,1,0,2,0,1,""],
+["ING026","Christrose","Christmas Rose","Heart","Blüte","#FFFAFA",0,1,1,1,0,0,""],
+["ING027","Ysop","Hyssop","Heart","Kraut","#4169E1",0,1,2,0,0,0,""],
+["ING028","Rainfarn","Tansy","Top","Blüte","#FFD700",0,2,2,0,0,0,""],
+["ING029","Königskerze","Mullein","Heart","Blüte","#F0DC82",2,0,0,0,0,0,""],
+["ING030","Johanniskraut","St. John's Wort","Top","Blüte","#FFB347",1,1,0,0,1,0,""],
+["ING031","Meisterwurz","Masterwort","Base","Wurzel","#8B7765",0,1,1,1,0,1,""],
+["ING032","Engelwurz","Angelica","Base","Wurzel","#C4A484",0,2,1,1,0,0,""],
+["ING033","Schafgarbe","Yarrow","Heart","Kraut","#F5DEB3",1,1,1,0,0,0,""],
+["ING034","Oregano / Dost","Oregano","Heart","Kraut","#6B8E23",0,2,1,0,0,0,""],
+["ING035","Rosmarin","Rosemary","Top","Kraut","#4A6741",0,3,2,0,0,0,""],
+["ING036","Wilder Thymian / Quendel","Wild Thyme","Top","Kraut","#5F9EA0",0,2,1,0,0,0,""],
+["ING037","Süssgras","Sweetgrass","Heart","Gras","#BDB76B",1,0,0,1,1,0,""],
+["ING038","Weihrauch","Frankincense","Base","Harz","#E6BE8A",0,1,2,1,1,0,"Meditation"],
+["ING039","Alant","Elecampane","Base","Wurzel","#DAA520",0,1,1,0,0,0,""],
+["ING040","Myrrhe","Myrrh","Base","Harz","#8B4513",0,0,0,2,0,1,"Meditation"],
+["ING041","Copal","Copal","Heart","Harz","#FAFAD2",0,1,1,1,1,0,"Creativity"],
+["ING042","Benzoe","Benzoin","Base","Harz","#D2691E",2,0,0,1,0,1,"Creativity"],
+["ING043","Tonkabohne","Tonka Bean","Base","Samen","#3D2314",1,0,0,0,2,0,"Creativity"],
+["ING044","Sandelholz","Sandalwood","Base","Holz","#C2B280",2,0,0,2,2,0,"Meditation"],
+["ING045","Zedernholz","Cedar","Base","Holz","#8B4513",1,0,0,3,0,0,""],
+["ING046","Palo Santo","Palo Santo","Heart","Holz","#D2B48C",1,1,2,2,0,0,""],
+["ING047","Drachenblut","Dragon's Blood","Base","Harz","#8B0000",0,0,0,1,0,3,""],
+["ING048","Weisser Salbei","White Sage","Top","Kraut","#C5C5C5",0,1,2,0,0,0,""],
+["ING049","Zimt","Cinnamon","Heart","Gewürz","#D2691E",0,2,0,0,1,0,""],
+["ING050","Nelke","Clove","Heart","Gewürz","#3D2B1F",0,2,0,0,0,2,""],
+["ING051","Sternanis","Star Anise","Heart","Samen","#4A3728",0,1,1,0,0,0,"Dreams"],
+["ING052","Kardamom","Cardamom","Top","Samen","#8FBC8F",0,1,1,0,1,0,""],
+["ING053","Vanille","Vanilla","Base","Frucht","#F3E5AB",2,0,0,0,0,1,""],
+["ING054","Dammar","Dammar","Heart","Harz","#FFFACD",0,0,0,1,1,0,"Meditation"],
+["ING055","Opoponax","Opoponax","Base","Harz","#CD853F",2,0,0,2,1,0,""],
+["ING056","Labdanum","Labdanum","Base","Harz","#8B7355",2,0,0,1,1,0,""],
+["ING057","Kampfer","Camphor","Top","Harz","#FFFFFF",0,3,3,0,0,0,""],
+["ING058","Lorbeer","Bay Laurel","Heart","Blatt","#228B22",0,1,1,0,0,0,""],
+["ING059","Kamille","Chamomile","Heart","Blüte","#FFFFE0",3,0,0,0,0,0,""],
+["ING060","Heidekraut","Heather","Heart","Blüte","#DDA0DD",1,0,0,1,0,0,""],
+["ING061","Birkenblätter","Birch","Top","Blatt","#C4D6B0",0,1,1,1,0,0,""],
+["ING062","Eichenrinde","Oak Bark","Base","Holz","#6B4423",0,0,0,3,0,0,""],
+["ING063","Himalaya-Zeder","Himalayan Cedar","Base","Holz","#8B4513",0,1,1,2,1,0,"Meditation"],
+["ING064","Adlerholz","Agarwood","Base","Holz","#3D2B1F",1,1,1,2,1,0,"Meditation"],
+["ING065","Himalaya-Rhododendron","Himalayan Rhododendron","Heart","Blüte","#E8A0C8",0,0,1,1,0,0,""],
+["ING066","Steppenraute","Syrian Rue","Base","Kraut","#556B2F",0,1,1,1,0,0,"Dreams"],
+["ING067","Thymian","Thyme","Top","Kraut","#4A5D23",0,2,2,0,0,1,""],
+["ING068","Eukalyptus","Eucalyptus","Top","Blatt","#4DC4B4",0,3,3,0,0,0,""],
+["ING069","Zitronenmelisse","Lemon Balm","Top","Kraut","#B4D941",2,1,0,0,0,0,""],
+["ING070","Baldrian","Valerian","Base","Wurzel","#8B7355",3,0,0,1,0,0,""]
+];
+const IMAP={}; ING.forEach(g=>IMAP[g[0]]=g);
+
+/* 50 Blends: [ID, DE, EN, IT, FR, Kategorie, Serie, Saison, Tageszeit, [ IngredientIDs ]] */
 const ROWS=[
-["BL001","Innere Balance","Inner Balance","relaxation","Wellness","all-year","evening",[["ING001","Lavendel","Lavender","Heart",2,2,"#9B7BB8",14.38,26.33,8.85],["ING002","Wegwarte","Chicory","Heart",2,1,"#6B8FC7",29.48,-5.54,7.37],["ING003","Eisenkraut","Vervain","Heart",2,1,"#5D8A4C",3.84,-29.75,7.37],["ING004","Salbei","Sage","Heart",2,1,"#8A9A5B",-27.11,-12.85,7.37],["ING005","Silbermantel","Lady's Mantle","Heart",2,1,"#A8C686",-20.59,21.81,7.37]]],
-["BL002","Geborgene Träume","Sheltered Dreams","sleep","Wellness","winter","night",[["ING006","Rose","Rose","Heart",2,2,"#E8758B",14.38,26.33,9.72],["ING007","Weissdorn","Hawthorn","Heart",2,1,"#C45C5C",15.61,-25.62,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-29.99,-0.71,8.1],["ING008","Styrax","Styrax","Base",1,1,"#8B6914",11.78,7.56,8.1],["ING009","Schlafmohn","Poppy","Base",1,1,"#4A4A4A",-11.78,-7.56,8.1]]],
-["BL003","Klarer Blick","Clear Vision","clarity","Raunächte","autumn","morning",[["ING010","Holunder","Elder","Heart",2,1,"#F5F5DC",14.38,26.33,8.1],["ING012","Mistel","Mistletoe","Heart",2,1,"#C9D4C5",26.33,-14.38,8.1],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",-14.38,-26.33,8.1],["ING015","Wacholder","Juniper","Heart",2,1,"#3D5C5C",-26.33,14.38,8.1],["ING011","Alraune","Mandrake","Base",1,1,"#8B7355",11.78,7.56,5.73],["ING008","Styrax","Styrax","Base",1,1,"#8B6914",0.66,-13.98,5.73],["ING013","Eibe","Yew","Base",1,1,"#2D4A3E",-12.44,6.42,5.73]]],
-["BL004","Lichtträger","Light Bearer","comfort","Raunächte","winter","evening",[["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",0.0,46.0,8.1],["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",39.84,-23.0,8.1],["ING020","Kiefernnadeln","Pine Needles","Top",3,1,"#3CB371",-39.84,-23.0,8.1],["ING012","Mistel","Mistletoe","Heart",2,1,"#C9D4C5",14.38,26.33,8.1],["ING017","Efeu","Ivy","Heart",2,1,"#355E3B",26.33,-14.38,8.1],["ING026","Christrose","Christmas Rose","Heart",2,1,"#FFFAFA",-14.38,-26.33,8.1],["ING027","Ysop","Hyssop","Heart",2,1,"#4169E1",-26.33,14.38,8.1],["ING016","Flechten","Lichen","Base",1,1,"#9CA88C",11.78,7.56,4.3],["ING022","Tannenharz","Fir Resin","Base",1,1,"#DAA520",7.56,-11.78,4.3],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",-11.78,-7.56,4.3],["ING024","Kiefernharz","Pine Resin","Base",1,1,"#B8860B",-7.56,11.78,4.3]]],
-["BL005","Wetterklärung","Storm Calmer","cleansing","Reinigung","summer","afternoon",[["ING028","Rainfarn","Tansy","Top",3,1,"#FFD700",0.0,46.0,8.1],["ING030","Johanniskraut","St. John's Wort","Top",3,1,"#FFB347",0.0,-46.0,8.1],["ING029","Königskerze","Mullein","Heart",2,1,"#F0DC82",14.38,26.33,8.1],["ING003","Eisenkraut","Vervain","Heart",2,1,"#5D8A4C",26.33,-14.38,8.1],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",-14.38,-26.33,8.1],["ING002","Wegwarte","Chicory","Heart",2,1,"#6B8FC7",-26.33,14.38,8.1]]],
-["BL006","Kronenöffnung","Crown Opening","spiritual","Chakra","all-year","dawn",[["ING004","Salbei","Sage","Heart",2,2,"#8A9A5B",14.38,26.33,9.72],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",-14.38,-26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,9.72],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",-11.78,-7.56,8.1]]],
-["BL007","Waldgeister","Forest Spirits","spiritual","Jahreskreis","spring","dawn",[["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",0.0,46.0,8.1],["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",0.0,-46.0,8.1],["ING006","Rose","Rose","Heart",2,1,"#E8758B",14.38,26.33,8.1],["ING031","Meisterwurz","Masterwort","Base",1,1,"#8B7765",11.78,7.56,8.1],["ING032","Engelwurz","Angelica","Base",1,1,"#C4A484",-11.78,-7.56,8.1]]],
-["BL008","Tiefenwärme","Deep Warmth","energy","Produktivität","winter","morning",[["ING035","Rosmarin","Rosemary","Top",3,1,"#4A6741",0.0,46.0,8.1],["ING036","Quendel","Wild Thyme","Top",3,1,"#5F9EA0",39.84,23.0,8.1],["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",39.84,-23.0,8.1],["ING021","Lärchennadeln","Larch Needles","Top",3,1,"#90EE90",0.0,-46.0,8.1],["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",-39.84,-23.0,8.1],["ING020","Kiefernnadeln","Pine Needles","Top",3,1,"#3CB371",-39.84,23.0,8.1],["ING033","Schafgarbe","Yarrow","Heart",2,1,"#F5DEB3",14.38,26.33,7.37],["ING014","Beifuss","Mugwort","Heart",2,1,"#6B7B5C",29.48,-5.54,7.37],["ING006","Rose","Rose","Heart",2,1,"#E8758B",3.84,-29.75,7.37],["ING034","Dost","Oregano","Heart",2,1,"#6B8E23",-27.11,-12.85,7.37],["ING004","Salbei","Sage","Heart",2,1,"#8A9A5B",-20.59,21.81,7.37],["ING032","Engelwurz","Angelica","Base",1,1,"#C4A484",11.78,7.56,2.87],["ING031","Meisterwurz","Masterwort","Base",1,1,"#8B7765",12.44,-6.42,2.87],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",0.66,-13.98,2.87],["ING025","Lärchenharz","Larch Resin","Base",1,1,"#F0E68C",-11.78,-7.56,2.87],["ING022","Tannenharz","Fir Resin","Base",1,1,"#DAA520",-12.44,6.42,2.87],["ING024","Kiefernharz","Pine Resin","Base",1,1,"#B8860B",-0.66,13.98,2.87]]],
-["BL009","Goldene Seele","Golden Soul","ritual","Raunächte","winter","evening",[["ING036","Quendel","Wild Thyme","Top",3,1,"#5F9EA0",0.0,46.0,8.1],["ING035","Rosmarin","Rosemary","Top",3,1,"#4A6741",39.84,23.0,8.1],["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",39.84,-23.0,8.1],["ING021","Lärchennadeln","Larch Needles","Top",3,1,"#90EE90",0.0,-46.0,8.1],["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",-39.84,-23.0,8.1],["ING020","Kiefernnadeln","Pine Needles","Top",3,1,"#3CB371",-39.84,23.0,8.1],["ING037","Süssgras","Sweetgrass","Heart",2,1,"#BDB76B",14.38,26.33,7.37],["ING006","Rose","Rose","Heart",2,1,"#E8758B",29.48,-5.54,7.37],["ING027","Ysop","Hyssop","Heart",2,1,"#4169E1",3.84,-29.75,7.37],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-27.11,-12.85,7.37],["ING004","Salbei","Sage","Heart",2,1,"#8A9A5B",-20.59,21.81,7.37],["ING031","Meisterwurz","Masterwort","Base",1,1,"#8B7765",11.78,7.56,3.44],["ING016","Flechten","Lichen","Base",1,1,"#9CA88C",10.83,-8.87,3.44],["ING038","Weihrauch","Frankincense","Base",1,1,"#E6BE8A",-5.08,-13.04,3.44],["ING039","Alant","Elecampane","Base",1,1,"#DAA520",-13.98,0.8,3.44],["ING032","Engelwurz","Angelica","Base",1,1,"#C4A484",-3.55,13.54,3.44]]],
-["BL010","Heiliger Rauch","Sacred Smoke","cleansing","Reinigung","all-year","morning",[["ING048","Weisser Salbei","White Sage","Top",3,2,"#C5C5C5",0.0,46.0,9.72],["ING004","Salbei","Sage","Heart",2,1,"#8A9A5B",14.38,26.33,8.1],["ING015","Wacholder","Juniper","Heart",2,1,"#3D5C5C",-14.38,-26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,9.72],["ING045","Zedernholz","Cedar","Base",1,1,"#8B4513",-11.78,-7.56,8.1]]],
-["BL011","Herzöffnung","Heart Opening","love","Chakra","spring","evening",[["ING052","Kardamom","Cardamom","Top",3,1,"#8FBC8F",0.0,46.0,8.1],["ING006","Rose","Rose","Heart",2,3,"#E8758B",14.38,26.33,11.34],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-14.38,-26.33,8.1],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",11.78,7.56,8.1],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",-11.78,-7.56,8.1]]],
-["BL012","Meditationstempel","Meditation Temple","meditation","Meditation","all-year","dawn",[["ING041","Copal","Copal","Heart",2,1,"#FAFAD2",14.38,26.33,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-14.38,-26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,6.88],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",0.66,-13.98,5.73],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",-12.44,6.42,5.73]]],
-["BL013","Waldspaziergang","Forest Walk","grounding","Wellness","autumn","afternoon",[["ING019","Fichtennadeln","Spruce Needles","Top",3,2,"#2E8B57",0.0,46.0,9.72],["ING018","Tannennadeln","Fir Needles","Top",3,1,"#228B22",46.0,-0.0,8.1],["ING020","Kiefernnadeln","Pine Needles","Top",3,1,"#3CB371",0.0,-46.0,8.1],["ING061","Birkenblätter","Birch","Top",3,1,"#C4D6B0",-46.0,-0.0,8.1],["ING015","Wacholder","Juniper","Heart",2,1,"#3D5C5C",14.38,26.33,8.1],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",11.78,7.56,8.1]]],
-["BL014","Süsse Träume","Sweet Dreams","sleep","Wellness","all-year","night",[["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",14.38,26.33,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-14.38,-26.33,8.1],["ING042","Benzoe","Benzoin","Base",1,2,"#D2691E",11.78,7.56,4.13],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",10.83,-8.87,3.44],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",-5.08,-13.04,3.44],["ING070","Baldrian","Valerian","Base",1,1,"#8B7355",-13.98,0.8,3.44],["ING008","Styrax","Styrax","Base",1,1,"#8B6914",-3.55,13.54,3.44]]],
-["BL015","Sonnenkraft","Solar Power","energy","Jahreskreis","summer","morning",[["ING030","Johanniskraut","St. John's Wort","Top",3,2,"#FFB347",0.0,46.0,9.72],["ING035","Rosmarin","Rosemary","Top",3,1,"#4A6741",39.84,-23.0,8.1],["ING069","Zitronenmelisse","Lemon Balm","Top",3,1,"#B4D941",-39.84,-23.0,8.1],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",14.38,26.33,8.1],["ING041","Copal","Copal","Heart",2,1,"#FAFAD2",-14.38,-26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,1,"#E6BE8A",11.78,7.56,8.1]]],
-["BL016","Alter Tempel","Ancient Temple","ritual","Meditation","all-year","evening",[["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,4.13],["ING040","Myrrhe","Myrrh","Base",1,2,"#8B4513",10.83,-8.87,4.13],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",-5.08,-13.04,3.44],["ING045","Zedernholz","Cedar","Base",1,1,"#8B4513",-13.98,0.8,3.44],["ING042","Benzoe","Benzoin","Base",1,1,"#D2691E",-3.55,13.54,3.44]]],
-["BL017","Liebesanziehung","Love Attraction","love","Rituale","spring","evening",[["ING052","Kardamom","Cardamom","Top",3,1,"#8FBC8F",0.0,46.0,8.1],["ING006","Rose","Rose","Heart",2,3,"#E8758B",14.38,26.33,11.34],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",-14.38,-26.33,8.1],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",11.78,7.56,5.73],["ING053","Vanille","Vanilla","Base",1,1,"#F3E5AB",0.66,-13.98,5.73],["ING056","Labdanum","Labdanum","Base",1,1,"#8B7355",-12.44,6.42,5.73]]],
-["BL018","Drachenschild","Dragon Shield","protection","Schutz","all-year","morning",[["ING050","Nelke","Clove","Heart",2,1,"#3D2B1F",14.38,26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,4.13],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",10.83,-8.87,3.44],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",-5.08,-13.04,3.44],["ING047","Drachenblut","Dragon's Blood","Base",1,1,"#8B0000",-13.98,0.8,3.44],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",-3.55,13.54,3.44]]],
-["BL019","Traumfänger","Dreamcatcher","dreams","Wellness","all-year","night",[["ING014","Beifuss","Mugwort","Heart",2,2,"#6B7B5C",14.38,26.33,9.72],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",26.33,-14.38,8.1],["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",-14.38,-26.33,8.1],["ING051","Sternanis","Star Anise","Heart",2,1,"#4A3728",-26.33,14.38,8.1],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",11.78,7.56,8.1],["ING066","Steppenraute","Syrian Rue","Base",1,1,"#556B2F",-11.78,-7.56,8.1]]],
-["BL020","Füllefluss","Abundance Flow","prosperity","Rituale","autumn","morning",[["ING049","Zimt","Cinnamon","Heart",2,2,"#D2691E",14.38,26.33,9.72],["ING050","Nelke","Clove","Heart",2,1,"#3D2B1F",26.33,-14.38,8.1],["ING041","Copal","Copal","Heart",2,1,"#FAFAD2",-14.38,-26.33,8.1],["ING058","Lorbeer","Bay Laurel","Heart",2,1,"#228B22",-26.33,14.38,8.1],["ING038","Weihrauch","Frankincense","Base",1,1,"#E6BE8A",11.78,7.56,8.1],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",-11.78,-7.56,8.1]]],
-["BL021","Ahnenverbindung","Ancestral Connection","ritual","Raunächte","autumn","evening",[["ING060","Heidekraut","Heather","Heart",2,1,"#DDA0DD",14.38,26.33,8.1],["ING015","Wacholder","Juniper","Heart",2,1,"#3D5C5C",-14.38,-26.33,8.1],["ING040","Myrrhe","Myrrh","Base",1,2,"#8B4513",11.78,7.56,5.16],["ING038","Weihrauch","Frankincense","Base",1,1,"#E6BE8A",7.56,-11.78,4.3],["ING062","Eichenrinde","Oak Bark","Base",1,1,"#6B4423",-11.78,-7.56,4.3],["ING045","Zedernholz","Cedar","Base",1,1,"#8B4513",-7.56,11.78,4.3]]],
-["BL022","Morgentau","Morning Dew","clarity","Wellness","spring","morning",[["ING068","Eukalyptus","Eucalyptus","Top",3,2,"#4DC4B4",0.0,46.0,9.72],["ING035","Rosmarin","Rosemary","Top",3,1,"#4A6741",46.0,-0.0,8.1],["ING069","Zitronenmelisse","Lemon Balm","Top",3,1,"#B4D941",0.0,-46.0,8.1],["ING057","Kampfer","Camphor","Top",3,1,"#FFFFFF",-46.0,-0.0,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",14.38,26.33,8.1]]],
-["BL023","Mitternachtsgeheimnis","Midnight Mystery","spiritual","Raunächte","winter","night",[["ING051","Sternanis","Star Anise","Heart",2,1,"#4A3728",14.38,26.33,8.1],["ING040","Myrrhe","Myrrh","Base",1,2,"#8B4513",11.78,7.56,5.16],["ING038","Weihrauch","Frankincense","Base",1,1,"#E6BE8A",7.56,-11.78,4.3],["ING066","Steppenraute","Syrian Rue","Base",1,1,"#556B2F",-11.78,-7.56,4.3],["ING056","Labdanum","Labdanum","Base",1,1,"#8B7355",-7.56,11.78,4.3]]],
-["BL024","Sommerwiese","Summer Meadow","happiness","Jahreskreis","summer","afternoon",[["ING030","Johanniskraut","St. John's Wort","Top",3,2,"#FFB347",0.0,46.0,9.72],["ING069","Zitronenmelisse","Lemon Balm","Top",3,1,"#B4D941",0.0,-46.0,8.1],["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",14.38,26.33,8.1],["ING006","Rose","Rose","Heart",2,1,"#E8758B",15.61,-25.62,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-29.99,-0.71,8.1]]],
-["BL025","Erdende Wurzeln","Grounding Roots","grounding","Chakra","all-year","morning",[["ING062","Eichenrinde","Oak Bark","Base",1,2,"#6B4423",11.78,7.56,4.13],["ING045","Zedernholz","Cedar","Base",1,1,"#8B4513",10.83,-8.87,3.44],["ING070","Baldrian","Valerian","Base",1,1,"#8B7355",-5.08,-13.04,3.44],["ING055","Opoponax","Opoponax","Base",1,1,"#CD853F",-13.98,0.8,3.44],["ING016","Flechten","Lichen","Base",1,1,"#9CA88C",-3.55,13.54,3.44]]],
-["BL026","Kreativer Funke","Creative Spark","creativity","Produktivität","all-year","afternoon",[["ING035","Rosmarin","Rosemary","Top",3,2,"#4A6741",0.0,46.0,9.72],["ING061","Birkenblätter","Birch","Top",3,1,"#C4D6B0",0.0,-46.0,8.1],["ING041","Copal","Copal","Heart",2,1,"#FAFAD2",14.38,26.33,8.1],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",-14.38,-26.33,8.1],["ING042","Benzoe","Benzoin","Base",1,1,"#D2691E",11.78,7.56,8.1]]],
-["BL027","Friedlicher Garten","Peaceful Garden","relaxation","Wellness","spring","evening",[["ING006","Rose","Rose","Heart",2,2,"#E8758B",14.38,26.33,9.72],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",26.33,-14.38,8.1],["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",-14.38,-26.33,8.1],["ING010","Holunder","Elder","Heart",2,1,"#F5F5DC",-26.33,14.38,8.1],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",11.78,7.56,8.1]]],
-["BL028","Wintersonnenwende","Winter Solstice","ritual","Jahreskreis","winter","evening",[["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",0.0,46.0,8.1],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",14.38,26.33,8.1],["ING026","Christrose","Christmas Rose","Heart",2,1,"#FFFAFA",-14.38,-26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,9.72],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",-11.78,-7.56,8.1]]],
-["BL029","Frühlingserwachen","Spring Awakening","energy","Jahreskreis","spring","morning",[["ING061","Birkenblätter","Birch","Top",3,2,"#C4D6B0",0.0,46.0,9.72],["ING069","Zitronenmelisse","Lemon Balm","Top",3,1,"#B4D941",46.0,-0.0,8.1],["ING035","Rosmarin","Rosemary","Top",3,1,"#4A6741",0.0,-46.0,8.1],["ING068","Eukalyptus","Eucalyptus","Top",3,1,"#4DC4B4",-46.0,-0.0,8.1],["ING006","Rose","Rose","Heart",2,1,"#E8758B",14.38,26.33,8.1]]],
-["BL030","Fokussierter Geist","Focus Mind","focus","Produktivität","all-year","morning",[["ING035","Rosmarin","Rosemary","Top",3,2,"#4A6741",0.0,46.0,9.72],["ING068","Eukalyptus","Eucalyptus","Top",3,1,"#4DC4B4",46.0,-0.0,8.1],["ING057","Kampfer","Camphor","Top",3,1,"#FFFFFF",0.0,-46.0,8.1],["ING067","Thymian","Thyme","Top",3,1,"#4A5D23",-46.0,-0.0,8.1],["ING041","Copal","Copal","Heart",2,1,"#FAFAD2",14.38,26.33,8.1]]],
-["BL031","Sinnlicher Abend","Sensual Evening","love","Rituale","all-year","evening",[["ING006","Rose","Rose","Heart",2,2,"#E8758B",14.38,26.33,9.72],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",-14.38,-26.33,8.1],["ING053","Vanille","Vanilla","Base",1,1,"#F3E5AB",11.78,7.56,4.3],["ING056","Labdanum","Labdanum","Base",1,1,"#8B7355",7.56,-11.78,4.3],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",-11.78,-7.56,4.3],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",-7.56,11.78,4.3]]],
-["BL032","Geistführer","Spirit Guide","spiritual","Meditation","all-year","dawn",[["ING054","Dammar","Dammar","Heart",2,1,"#FFFACD",14.38,26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,5.16],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",7.56,-11.78,4.3],["ING064","Adlerholz","Agarwood","Base",1,1,"#3D2B1F",-11.78,-7.56,4.3],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",-7.56,11.78,4.3]]],
-["BL033","Kriegerstärke","Warrior Strength","energy","Schutz","all-year","morning",[["ING036","Quendel","Wild Thyme","Top",3,1,"#5F9EA0",0.0,46.0,8.1],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",14.38,26.33,8.1],["ING031","Meisterwurz","Masterwort","Base",1,2,"#8B7765",11.78,7.56,6.88],["ING047","Drachenblut","Dragon's Blood","Base",1,1,"#8B0000",0.66,-13.98,5.73],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",-12.44,6.42,5.73]]],
-["BL034","Sanfte Heilung","Gentle Healing","healing","Wellness","all-year","evening",[["ING059","Kamille","Chamomile","Heart",2,2,"#FFFFE0",14.38,26.33,9.72],["ING006","Rose","Rose","Heart",2,1,"#E8758B",26.33,-14.38,8.1],["ING037","Süssgras","Sweetgrass","Heart",2,1,"#BDB76B",-14.38,-26.33,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-26.33,14.38,8.1],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",11.78,7.56,8.1]]],
-["BL035","Heiliger Raum","Sacred Space","cleansing","Rituale","all-year","dawn",[["ING048","Weisser Salbei","White Sage","Top",3,2,"#C5C5C5",0.0,46.0,9.72],["ING046","Palo Santo","Palo Santo","Heart",2,1,"#D2B48C",14.38,26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,1,"#E6BE8A",11.78,7.56,5.73],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",0.66,-13.98,5.73],["ING045","Zedernholz","Cedar","Base",1,1,"#8B4513",-12.44,6.42,5.73]]],
-["BL036","Herbsternte","Autumn Harvest","prosperity","Jahreskreis","autumn","afternoon",[["ING049","Zimt","Cinnamon","Heart",2,2,"#D2691E",14.38,26.33,9.72],["ING050","Nelke","Clove","Heart",2,1,"#3D2B1F",26.33,-14.38,8.1],["ING058","Lorbeer","Bay Laurel","Heart",2,1,"#228B22",-14.38,-26.33,8.1],["ING006","Rose","Rose","Heart",2,1,"#E8758B",-26.33,14.38,8.1],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",11.78,7.56,8.1]]],
-["BL037","Nachtwächter","Night Guardian","protection","Schutz","all-year","night",[["ING015","Wacholder","Juniper","Heart",2,2,"#3D5C5C",14.38,26.33,9.72],["ING045","Zedernholz","Cedar","Base",1,1,"#8B4513",11.78,7.56,4.3],["ING047","Drachenblut","Dragon's Blood","Base",1,1,"#8B0000",7.56,-11.78,4.3],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",-11.78,-7.56,4.3],["ING032","Engelwurz","Angelica","Base",1,1,"#C4A484",-7.56,11.78,4.3]]],
-["BL038","Freudbringer","Joy Bringer","happiness","Wellness","all-year","afternoon",[["ING069","Zitronenmelisse","Lemon Balm","Top",3,2,"#B4D941",0.0,46.0,9.72],["ING030","Johanniskraut","St. John's Wort","Top",3,1,"#FFB347",39.84,-23.0,8.1],["ING052","Kardamom","Cardamom","Top",3,1,"#8FBC8F",-39.84,-23.0,8.1],["ING006","Rose","Rose","Heart",2,1,"#E8758B",14.38,26.33,8.1],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",-14.38,-26.33,8.1]]],
-["BL039","Tiefe Wurzeln","Deep Roots","grounding","Raunächte","autumn","evening",[["ING060","Heidekraut","Heather","Heart",2,1,"#DDA0DD",14.38,26.33,8.1],["ING015","Wacholder","Juniper","Heart",2,1,"#3D5C5C",-14.38,-26.33,8.1],["ING062","Eichenrinde","Oak Bark","Base",1,2,"#6B4423",11.78,7.56,6.88],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",0.66,-13.98,5.73],["ING016","Flechten","Lichen","Base",1,1,"#9CA88C",-12.44,6.42,5.73]]],
-["BL040","Neumond","New Moon","ritual","Rituale","all-year","night",[["ING014","Beifuss","Mugwort","Heart",2,2,"#6B7B5C",14.38,26.33,9.72],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-14.38,-26.33,8.1],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",11.78,7.56,5.73],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",0.66,-13.98,5.73],["ING066","Steppenraute","Syrian Rue","Base",1,1,"#556B2F",-12.44,6.42,5.73]]],
-["BL041","Vollmond","Full Moon","ritual","Rituale","all-year","night",[["ING006","Rose","Rose","Heart",2,1,"#E8758B",14.38,26.33,8.1],["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,5.16],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",7.56,-11.78,4.3],["ING053","Vanille","Vanilla","Base",1,1,"#F3E5AB",-11.78,-7.56,4.3],["ING040","Myrrhe","Myrrh","Base",1,1,"#8B4513",-7.56,11.78,4.3]]],
-["BL042","Stressabbau","Stress Relief","relaxation","Wellness","all-year","evening",[["ING001","Lavendel","Lavender","Heart",2,2,"#9B7BB8",14.38,26.33,9.72],["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",-14.38,-26.33,8.1],["ING042","Benzoe","Benzoin","Base",1,1,"#D2691E",11.78,7.56,5.73],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",0.66,-13.98,5.73],["ING008","Styrax","Styrax","Base",1,1,"#8B6914",-12.44,6.42,5.73]]],
-["BL043","Bergluft","Mountain Air","clarity","Wellness","all-year","morning",[["ING018","Tannennadeln","Fir Needles","Top",3,2,"#228B22",0.0,46.0,9.72],["ING068","Eukalyptus","Eucalyptus","Top",3,1,"#4DC4B4",43.75,14.21,8.1],["ING020","Kiefernnadeln","Pine Needles","Top",3,1,"#3CB371",27.04,-37.21,8.1],["ING035","Rosmarin","Rosemary","Top",3,1,"#4A6741",-27.04,-37.21,8.1],["ING057","Kampfer","Camphor","Top",3,1,"#FFFFFF",-43.75,14.21,8.1]]],
-["BL044","Meeresbrise","Ocean Breeze","relaxation","Wellness","summer","afternoon",[["ING068","Eukalyptus","Eucalyptus","Top",3,1,"#4DC4B4",0.0,46.0,8.1],["ING001","Lavendel","Lavender","Heart",2,2,"#9B7BB8",14.38,26.33,9.72],["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",-14.38,-26.33,8.1],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",11.78,7.56,8.1],["ING042","Benzoe","Benzoin","Base",1,1,"#D2691E",-11.78,-7.56,8.1]]],
-["BL045","Gemütlicher Herd","Cozy Hearth","comfort","Wellness","winter","evening",[["ING019","Fichtennadeln","Spruce Needles","Top",3,1,"#2E8B57",0.0,46.0,8.1],["ING049","Zimt","Cinnamon","Heart",2,2,"#D2691E",14.38,26.33,9.72],["ING042","Benzoe","Benzoin","Base",1,1,"#D2691E",11.78,7.56,5.73],["ING053","Vanille","Vanilla","Base",1,1,"#F3E5AB",0.66,-13.98,5.73],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",-12.44,6.42,5.73]]],
-["BL046","Drittes Auge","Third Eye","spiritual","Chakra","all-year","dawn",[["ING038","Weihrauch","Frankincense","Base",1,2,"#E6BE8A",11.78,7.56,4.13],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",10.83,-8.87,3.44],["ING056","Labdanum","Labdanum","Base",1,1,"#8B7355",-5.08,-13.04,3.44],["ING064","Adlerholz","Agarwood","Base",1,1,"#3D2B1F",-13.98,0.8,3.44],["ING066","Steppenraute","Syrian Rue","Base",1,1,"#556B2F",-3.55,13.54,3.44]]],
-["BL047","Herzheiler","Heart Mender","healing","Chakra","all-year","evening",[["ING006","Rose","Rose","Heart",2,2,"#E8758B",14.38,26.33,9.72],["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",26.33,-14.38,8.1],["ING037","Süssgras","Sweetgrass","Heart",2,1,"#BDB76B",-14.38,-26.33,8.1],["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",-26.33,14.38,8.1],["ING044","Sandelholz","Sandalwood","Base",1,1,"#C2B280",11.78,7.56,8.1]]],
-["BL048","Selbstvertrauen","Confidence Boost","energy","Chakra","all-year","morning",[["ING035","Rosmarin","Rosemary","Top",3,2,"#4A6741",0.0,46.0,9.72],["ING067","Thymian","Thyme","Top",3,1,"#4A5D23",0.0,-46.0,8.1],["ING049","Zimt","Cinnamon","Heart",2,1,"#D2691E",14.38,26.33,8.1],["ING031","Meisterwurz","Masterwort","Base",1,1,"#8B7765",11.78,7.56,8.1],["ING023","Fichtenharz","Spruce Resin","Base",1,1,"#CD853F",-11.78,-7.56,8.1]]],
-["BL049","Ruhige Gewässer","Tranquil Waters","meditation","Meditation","all-year","evening",[["ING001","Lavendel","Lavender","Heart",2,1,"#9B7BB8",14.38,26.33,8.1],["ING059","Kamille","Chamomile","Heart",2,1,"#FFFFE0",-14.38,-26.33,8.1],["ING044","Sandelholz","Sandalwood","Base",1,2,"#C2B280",11.78,7.56,6.88],["ING038","Weihrauch","Frankincense","Base",1,1,"#E6BE8A",0.66,-13.98,5.73],["ING055","Opoponax","Opoponax","Base",1,1,"#CD853F",-12.44,6.42,5.73]]],
-["BL050","Feier","Celebration","happiness","Rituale","all-year","evening",[["ING052","Kardamom","Cardamom","Top",3,1,"#8FBC8F",0.0,46.0,8.1],["ING069","Zitronenmelisse","Lemon Balm","Top",3,1,"#B4D941",0.0,-46.0,8.1],["ING049","Zimt","Cinnamon","Heart",2,2,"#D2691E",14.38,26.33,9.72],["ING006","Rose","Rose","Heart",2,1,"#E8758B",-14.38,-26.33,8.1],["ING053","Vanille","Vanilla","Base",1,1,"#F3E5AB",11.78,7.56,8.1],["ING043","Tonkabohne","Tonka Bean","Base",1,1,"#3D2314",-11.78,-7.56,8.1]]]
+["BL001","Innere Balance","Inner Balance","Equilibrio interiore","Équilibre intérieur","relaxation","Wellness","all-year","evening",["ING001","ING002","ING003","ING004","ING005"]],
+["BL002","Geborgene Träume","Sheltered Dreams","Sogni protetti","Rêves abrités","sleep","Wellness","winter","night",["ING006","ING007","ING001","ING008","ING009"]],
+["BL003","Klarer Blick","Clear Vision","Sguardo chiaro","Regard clair","clarity","Raunächte","autumn","morning",["ING010","ING012","ING014","ING015","ING011","ING008","ING013"]],
+["BL004","Lichtträger","Light Bearer","Portatore di luce","Porteur de lumière","comfort","Raunächte","winter","evening",["ING018","ING019","ING020","ING012","ING017","ING026","ING027","ING016","ING022","ING023","ING024"]],
+["BL005","Wetterklärung","Storm Calmer","Schiarita di tempesta","Éclaircie d'orage","cleansing","Reinigung","summer","afternoon",["ING028","ING030","ING029","ING003","ING014","ING002"]],
+["BL006","Kronenöffnung","Crown Opening","Apertura della corona","Ouverture de la couronne","spiritual","Chakra","all-year","dawn",["ING004","ING014","ING038","ING044"]],
+["BL007","Waldgeister","Forest Spirits","Spiriti del bosco","Esprits de la forêt","spiritual","Jahreskreis","spring","dawn",["ING018","ING019","ING006","ING031","ING032"]],
+["BL008","Tiefenwärme","Deep Warmth","Calore profondo","Chaleur profonde","energy","Produktivität","winter","morning",["ING035","ING036","ING019","ING021","ING018","ING020","ING033","ING014","ING006","ING034","ING004","ING032","ING031","ING023","ING025","ING022","ING024"]],
+["BL009","Goldene Seele","Golden Soul","Anima dorata","Âme dorée","ritual","Raunächte","winter","evening",["ING036","ING035","ING019","ING021","ING018","ING020","ING037","ING006","ING027","ING001","ING004","ING031","ING016","ING038","ING039","ING032"]],
+["BL010","Heiliger Rauch","Sacred Smoke","Fumo sacro","Fumée sacrée","cleansing","Reinigung","all-year","morning",["ING048","ING004","ING015","ING038","ING045"]],
+["BL011","Herzöffnung","Heart Opening","Apertura del cuore","Ouverture du cœur","love","Chakra","spring","evening",["ING052","ING006","ING001","ING044","ING043"]],
+["BL012","Meditationstempel","Meditation Temple","Tempio di meditazione","Temple de méditation","meditation","Meditation","all-year","dawn",["ING041","ING001","ING038","ING040","ING044"]],
+["BL013","Waldspaziergang","Forest Walk","Passeggiata nel bosco","Promenade en forêt","grounding","Wellness","autumn","afternoon",["ING019","ING018","ING020","ING061","ING015","ING023"]],
+["BL014","Süsse Träume","Sweet Dreams","Dolci sogni","Doux rêves","sleep","Wellness","all-year","night",["ING059","ING001","ING042","ING040","ING043","ING070","ING008"]],
+["BL015","Sonnenkraft","Solar Power","Forza solare","Force solaire","energy","Jahreskreis","summer","morning",["ING030","ING035","ING069","ING049","ING041","ING038"]],
+["BL016","Alter Tempel","Ancient Temple","Tempio antico","Temple ancien","ritual","Meditation","all-year","evening",["ING038","ING040","ING044","ING045","ING042"]],
+["BL017","Liebesanziehung","Love Attraction","Attrazione amorosa","Attirance amoureuse","love","Rituale","spring","evening",["ING052","ING006","ING049","ING043","ING053","ING056"]],
+["BL018","Drachenschild","Dragon Shield","Scudo del drago","Bouclier du dragon","protection","Schutz","all-year","morning",["ING050","ING038","ING040","ING023","ING047","ING044"]],
+["BL019","Traumfänger","Dreamcatcher","Acchiappasogni","Attrape-rêves","dreams","Wellness","all-year","night",["ING014","ING001","ING059","ING051","ING040","ING066"]],
+["BL020","Füllefluss","Abundance Flow","Flusso di abbondanza","Flux d'abondance","prosperity","Rituale","autumn","morning",["ING049","ING050","ING041","ING058","ING038","ING043"]],
+["BL021","Ahnenverbindung","Ancestral Connection","Legame ancestrale","Lien ancestral","ritual","Raunächte","autumn","evening",["ING060","ING015","ING040","ING038","ING062","ING045"]],
+["BL022","Morgentau","Morning Dew","Rugiada del mattino","Rosée du matin","clarity","Wellness","spring","morning",["ING068","ING035","ING069","ING057","ING001"]],
+["BL023","Mitternachtsgeheimnis","Midnight Mystery","Mistero di mezzanotte","Mystère de minuit","spiritual","Raunächte","winter","night",["ING051","ING040","ING038","ING066","ING056"]],
+["BL024","Sommerwiese","Summer Meadow","Pratello d'estate","Prairie d'été","happiness","Jahreskreis","summer","afternoon",["ING030","ING069","ING059","ING006","ING001"]],
+["BL025","Erdende Wurzeln","Grounding Roots","Radici ancorate","Racines ancrées","grounding","Chakra","all-year","morning",["ING062","ING045","ING070","ING055","ING016"]],
+["BL026","Kreativer Funke","Creative Spark","Scintilla creativa","Étincelle créative","creativity","Produktivität","all-year","afternoon",["ING035","ING061","ING041","ING049","ING042"]],
+["BL027","Friedlicher Garten","Peaceful Garden","Giardino pacifico","Jardin paisible","relaxation","Wellness","spring","evening",["ING006","ING001","ING059","ING010","ING044"]],
+["BL028","Wintersonnenwende","Winter Solstice","Solstizio d'inverno","Solstice d'hiver","ritual","Jahreskreis","winter","evening",["ING019","ING049","ING026","ING038","ING040"]],
+["BL029","Frühlingserwachen","Spring Awakening","Risveglio di primavera","Éveil du printemps","energy","Jahreskreis","spring","morning",["ING061","ING069","ING035","ING068","ING006"]],
+["BL030","Fokussierter Geist","Focus Mind","Mente concentrata","Esprit concentré","focus","Produktivität","all-year","morning",["ING035","ING068","ING057","ING067","ING041"]],
+["BL031","Sinnlicher Abend","Sensual Evening","Sera sensuale","Soirée sensuelle","love","Rituale","all-year","evening",["ING006","ING049","ING053","ING056","ING043","ING044"]],
+["BL032","Geistführer","Spirit Guide","Guida spirituale","Guide spirituel","spiritual","Meditation","all-year","dawn",["ING054","ING038","ING044","ING064","ING040"]],
+["BL033","Kriegerstärke","Warrior Strength","Forza del guerriero","Force du guerrier","energy","Schutz","all-year","morning",["ING036","ING049","ING031","ING047","ING023"]],
+["BL034","Sanfte Heilung","Gentle Healing","Guarigione delicata","Guérison douce","healing","Wellness","all-year","evening",["ING059","ING006","ING037","ING001","ING044"]],
+["BL035","Heiliger Raum","Sacred Space","Spazio sacro","Espace sacré","cleansing","Rituale","all-year","dawn",["ING048","ING046","ING038","ING040","ING045"]],
+["BL036","Herbsternte","Autumn Harvest","Raccolto d'autunno","Récolte d'automne","prosperity","Jahreskreis","autumn","afternoon",["ING049","ING050","ING058","ING006","ING043"]],
+["BL037","Nachtwächter","Night Guardian","Guardiano della notte","Gardien de la nuit","protection","Schutz","all-year","night",["ING015","ING045","ING047","ING040","ING032"]],
+["BL038","Freudbringer","Joy Bringer","Portatore di gioia","Porteur de joie","happiness","Wellness","all-year","afternoon",["ING069","ING030","ING052","ING006","ING049"]],
+["BL039","Tiefe Wurzeln","Deep Roots","Radici profonde","Racines profondes","grounding","Raunächte","autumn","evening",["ING060","ING015","ING062","ING040","ING016"]],
+["BL040","Neumond","New Moon","Novilunio","Nouvelle lune","ritual","Rituale","all-year","night",["ING014","ING001","ING040","ING044","ING066"]],
+["BL041","Vollmond","Full Moon","Plenilunio","Pleine lune","ritual","Rituale","all-year","night",["ING006","ING038","ING044","ING053","ING040"]],
+["BL042","Stressabbau","Stress Relief","Antistress","Anti-stress","relaxation","Wellness","all-year","evening",["ING001","ING059","ING042","ING044","ING008"]],
+["BL043","Bergluft","Mountain Air","Aria di montagna","Air de montagne","clarity","Wellness","all-year","morning",["ING018","ING068","ING020","ING035","ING057"]],
+["BL044","Meeresbrise","Ocean Breeze","Brezza marina","Brise marine","relaxation","Wellness","summer","afternoon",["ING068","ING001","ING059","ING044","ING042"]],
+["BL045","Gemütlicher Herd","Cozy Hearth","Focolare accogliente","Foyer douillet","comfort","Wellness","winter","evening",["ING019","ING049","ING042","ING053","ING044"]],
+["BL046","Drittes Auge","Third Eye","Terzo occhio","Troisième œil","spiritual","Chakra","all-year","dawn",["ING038","ING044","ING056","ING064","ING066"]],
+["BL047","Herzheiler","Heart Mender","Guaritore del cuore","Guérisseur du cœur","healing","Chakra","all-year","evening",["ING006","ING059","ING037","ING001","ING044"]],
+["BL048","Selbstvertrauen","Confidence Boost","Fiducia in sé","Confiance en soi","energy","Chakra","all-year","morning",["ING035","ING067","ING049","ING031","ING023"]],
+["BL049","Ruhige Gewässer","Tranquil Waters","Acque tranquille","Eaux tranquilles","meditation","Meditation","all-year","evening",["ING001","ING059","ING044","ING038","ING055"]],
+["BL050","Feier","Celebration","Festa","Célébration","happiness","Rituale","all-year","evening",["ING052","ING069","ING049","ING006","ING053","ING043"]]
 ];
 
-/* ============ Sprachen ============ */
+/* Nicht-Pol-Wirkungen (Chips) */
+const EFFECTS={
+  Creativity:{de:"Kreativität",en:"Creativity",it:"Creatività",fr:"Créativité"},
+  Dreams:{de:"Träume",en:"Dreams",it:"Sogni",fr:"Rêves"},
+  Meditation:{de:"Meditation",en:"Meditation",it:"Meditazione",fr:"Méditation"}
+};
+
+/* ============================ Texte ============================ */
 const LANGS=["de","en","it","fr"];
 let lang="de";
 
 const UI={
   title:{de:"Räucher-Atlas",en:"Incense Atlas",it:"Atlante degli incensi",fr:"Atlas des encens"},
-  subtitle:{
-    de:"50 kuratierte Mischungen als Duftrosetten. Ring = Duftnote (Basisnote innen, Kopfnote aussen), Farbe = Zutat. Wähle eine Mischung für Aufbau und Zutatenliste.",
-    en:"50 curated blends as scent rosettes. Ring = scent note (base note inside, top note outside), color = ingredient. Pick a blend for structure and ingredient list.",
-    it:"50 miscele curate come rosette olfattive. Anello = nota olfattiva (nota di base all'interno, nota di testa all'esterno), colore = ingrediente. Scegli una miscela per struttura ed elenco ingredienti.",
-    fr:"50 mélanges sélectionnés en rosaces olfactives. Anneau = note olfactive (note de fond à l'intérieur, note de tête à l'extérieur), couleur = ingrédient. Choisissez un mélange pour la structure et la liste des ingrédients."
-  },
+  subtitle:{de:"50 kuratierte Mischungen als Duftrosetten. Ring = Duftnote (Basisnote innen, Kopfnote aussen), Farbe = Zutat. Wähle eine Mischung für Aufbau und Zutatenliste.",en:"50 curated blends as scent rosettes. Ring = scent note (base note inside, top note outside), color = ingredient. Pick a blend for structure and ingredient list.",it:"50 miscele curate come rosette olfattive. Anello = nota olfattiva (nota di base all'interno, nota di testa all'esterno), colore = ingrediente. Scegli una miscela per struttura ed elenco ingredienti.",fr:"50 mélanges sélectionnés en rosaces olfactives. Anneau = note olfactive (note de fond à l'intérieur, note de tête à l'extérieur), couleur = ingrédient. Choisissez un mélange pour la structure et la liste des ingrédients."},
   detail:{de:"Mischung",en:"Blend",it:"Miscela",fr:"Mélange"},
   pyr:{de:"Duftpyramide",en:"Scent pyramid",it:"Piramide olfattiva",fr:"Pyramide olfactive"},
   rosette:{de:"Rosette",en:"Rosette",it:"Rosetta",fr:"Rosace"},
@@ -251,19 +338,9 @@ const UI={
   time:{de:"Tageszeit",en:"Time of day",it:"Momento della giornata",fr:"Moment de la journée"},
   waage:{de:"Waage",en:"Balance",it:"Equilibrio",fr:"Équilibre"},
   balanced:{de:"Ausgeglichen – kein Pol überwiegt.",en:"Balanced – no pole dominates.",it:"Equilibrato – nessun polo prevale.",fr:"Équilibré – aucun pôle ne domine."},
-  polesNote:{
-    de:"Balken: Anteil je Pol, zentriert um die Mitte. Werte aus den Zutaten gewichtet (Kopfnote flüchtig, Basisnote grundierend). Traditionelle Räucherkunde, keine medizinische Aussage.",
-    en:"Bars: share per pole, centred on the middle. Values weighted from the ingredients (top note fleeting, base note anchoring). Traditional incense lore, not a medical claim.",
-    it:"Barre: quota per polo, centrata sul centro. Valori ponderati dagli ingredienti (nota di testa volatile, nota di base ancorante). Sapere tradizionale degli incensi, non un'affermazione medica.",
-    fr:"Barres : part par pôle, centrée sur le milieu. Valeurs pondérées à partir des ingrédients (note de tête volatile, note de fond ancrante). Savoir traditionnel des encens, pas une affirmation médicale."
-  },
+  polesNote:{de:"Balken: Anteil je Pol, zentriert um die Mitte. Werte aus den Zutaten gewichtet (Kopfnote flüchtig, Basisnote grundierend). Traditionelle Räucherkunde, keine medizinische Aussage.",en:"Bars: share per pole, centred on the middle. Values weighted from the ingredients (top note fleeting, base note anchoring). Traditional incense lore, not a medical claim.",it:"Barre: quota per polo, centrata sul centro. Valori ponderati dagli ingredienti (nota di testa volatile, nota di base ancorante). Sapere tradizionale degli incensi, non un'affermazione medica.",fr:"Barres : part par pôle, centrée sur le milieu. Valeurs pondérées à partir des ingrédients (note de tête volatile, note de fond ancrante). Savoir traditionnel des encens, pas une affirmation médicale."},
   mixTitle:{de:"Eigene Mischung",en:"Build your own",it:"Miscela personale",fr:"Créer son mélange"},
-  mixSub:{
-    de:"Zutaten auswählen; Duftnote und Duftfamilie kommen fest aus der Zutat, nur das Gewicht (Proportion) ist pro Mischung setzbar. Das Wirkungsprofil wird sofort berechnet – kein Zeilenzuwachs, da die Profile pro Zutat vorliegen.",
-    en:"Pick ingredients; scent note and family come fixed from the ingredient, only the weight (proportion) is set per blend. The effect profile is computed instantly – no row growth, since profiles exist per ingredient.",
-    it:"Scegli gli ingredienti; nota olfattiva e famiglia provengono fisse dall'ingrediente, solo il peso (proporzione) è impostabile per miscela. Il profilo dell'effetto è calcolato subito – nessuna crescita di righe, poiché i profili esistono per ingrediente.",
-    fr:"Choisissez les ingrédients ; note olfactive et famille proviennent de façon fixe de l'ingrédient, seul le poids (proportion) se règle par mélange. Le profil d'effet est calculé instantanément – aucune croissance de lignes, les profils existant par ingrédient."
-  },
+  mixSub:{de:"Erst mit den Filtern den Pool eingrenzen, dann Zutaten wählen. Duftnote und Duftfamilie kommen fest aus der Zutat, nur das Gewicht ist setzbar.",en:"Narrow the pool with the filters first, then pick ingredients. Scent note and family come fixed from the ingredient; only the weight is settable.",it:"Prima restringi il pool con i filtri, poi scegli gli ingredienti. Nota e famiglia vengono fisse dall'ingrediente; solo il peso è impostabile.",fr:"Affinez d'abord le pool avec les filtres, puis choisissez les ingrédients. Note et famille proviennent de l'ingrédient ; seul le poids est réglable."},
   colIng:{de:"Zutat",en:"Ingredient",it:"Ingrediente",fr:"Ingrédient"},
   colNote:{de:"Duftnote (fix)",en:"Scent note (fixed)",it:"Nota olfattiva (fissa)",fr:"Note olfactive (fixe)"},
   colProp:{de:"Gewicht",en:"Weight",it:"Peso",fr:"Poids"},
@@ -279,7 +356,7 @@ const UI={
   mixWirk:{de:"Wirkung & Balance",en:"Effect & balance",it:"Effetto & equilibrio",fr:"Effet & équilibre"},
   mixNote:{de:"Duftnote",en:"Scent notes",it:"Note olfattive",fr:"Notes olfactives"},
   nonePicked:{de:"Noch keine Zutat gewählt.",en:"No ingredient picked yet.",it:"Nessun ingrediente scelto.",fr:"Aucun ingrédient choisi."},
-  emptyItem:{de:"Noch keine Zutat. \"+ Zutat\" klicken.",en:"No ingredient yet. Click \"+ Ingredient\".",it:"Nessun ingrediente. Clicca \"+ Ingrediente\".",fr:"Aucun ingrédient. Cliquez sur \"+ Ingrédient\"."},
+  emptyItem:{de:'Noch keine Zutat. "+ Zutat" klicken.',en:'No ingredient yet. Click "+ Ingredient".',it:'Nessun ingrediente. Clicca "+ Ingrediente".',fr:'Aucun ingrédient. Cliquez sur "+ Ingrédient".'},
   pickIng:{de:"– Zutat wählen –",en:"– pick ingredient –",it:"– scegli ingrediente –",fr:"– choisir ingrédient –"},
   remove:{de:"Entfernen",en:"Remove",it:"Rimuovi",fr:"Retirer"},
   closest:{de:"Ähnlichste Mischungen im Atlas",en:"Closest blends in the atlas",it:"Miscele più simili nell'atlante",fr:"Mélanges les plus proches dans l'atlas"},
@@ -289,7 +366,8 @@ const UI={
   customSeries:{de:"Eigene",en:"Custom",it:"Personale",fr:"Personnel"},
   footer:{de:"Räucher-Atlas · 50 Mischungen · Datenbasis: aromamat_rosetten_tableau.csv",en:"Incense Atlas · 50 blends · Data basis: aromamat_rosetten_tableau.csv",it:"Atlante degli incensi · 50 miscele · Base dati: aromamat_rosetten_tableau.csv",fr:"Atlas des encens · 50 mélanges · Base de données : aromamat_rosetten_tableau.csv"},
   reset:{de:"Zurücksetzen",en:"Reset",it:"Azzera",fr:"Réinitialiser"},
-  effect:{de:"Wirkung",en:"Effect",it:"Effetto",fr:"Effet"}
+  effect:{de:"Wirkung",en:"Effect",it:"Effetto",fr:"Effet"},
+  effMore:{de:"Weitere Wirkungen",en:"Further effects",it:"Altri effetti",fr:"Autres effets"}
 };
 
 const CAT={
@@ -312,70 +390,16 @@ const CAT={
   creativity:{de:"Kreativität",en:"Creativity",it:"Creatività",fr:"Créativité"},
   focus:{de:"Fokus",en:"Focus",it:"Concentrazione",fr:"Concentration"}
 };
-const SEASON={
-  "all-year":{de:"ganzjährig",en:"all-year",it:"tutto l'anno",fr:"toute l'année"},
-  spring:{de:"Frühling",en:"spring",it:"primavera",fr:"printemps"},
-  summer:{de:"Sommer",en:"summer",it:"estate",fr:"été"},
-  autumn:{de:"Herbst",en:"autumn",it:"autunno",fr:"automne"},
-  winter:{de:"Winter",en:"winter",it:"inverno",fr:"hiver"}
-};
-const TIME={
-  morning:{de:"Morgen",en:"morning",it:"mattina",fr:"matin"},
-  afternoon:{de:"Nachmittag",en:"afternoon",it:"pomeriggio",fr:"après-midi"},
-  evening:{de:"Abend",en:"evening",it:"sera",fr:"soir"},
-  night:{de:"Nacht",en:"night",it:"notte",fr:"nuit"},
-  dawn:{de:"Morgengrauen",en:"dawn",it:"alba",fr:"aube"}
-};
-const NOTE={
-  Base:{de:"Basisnote",en:"Base note",it:"Nota di base",fr:"Note de fond"},
-  Heart:{de:"Herznote",en:"Heart note",it:"Nota di cuore",fr:"Note de cœur"},
-  Top:{de:"Kopfnote",en:"Top note",it:"Nota di testa",fr:"Note de tête"}
-};
+const SEASON={"all-year":{de:"ganzjährig",en:"all-year",it:"tutto l'anno",fr:"toute l'année"},spring:{de:"Frühling",en:"spring",it:"primavera",fr:"printemps"},summer:{de:"Sommer",en:"summer",it:"estate",fr:"été"},autumn:{de:"Herbst",en:"autumn",it:"autunno",fr:"automne"},winter:{de:"Winter",en:"winter",it:"inverno",fr:"hiver"}};
+const TIME={morning:{de:"Morgen",en:"morning",it:"mattina",fr:"matin"},afternoon:{de:"Nachmittag",en:"afternoon",it:"pomeriggio",fr:"après-midi"},evening:{de:"Abend",en:"evening",it:"sera",fr:"soir"},night:{de:"Nacht",en:"night",it:"notte",fr:"nuit"},dawn:{de:"Morgengrauen",en:"dawn",it:"alba",fr:"aube"}};
+const NOTE={Base:{de:"Basisnote",en:"Base note",it:"Nota di base",fr:"Note de fond"},Heart:{de:"Herznote",en:"Heart note",it:"Nota di cuore",fr:"Note de cœur"},Top:{de:"Kopfnote",en:"Top note",it:"Nota di testa",fr:"Note de tête"}};
+const FAMNAME={Harz:{de:"Harz",en:"Resin",it:"Resina",fr:"Résine"},Holz:{de:"Holz",en:"Wood",it:"Legno",fr:"Bois"},"Blüte":{de:"Blüte",en:"Blossom",it:"Fiore",fr:"Fleur"},Kraut:{de:"Kraut",en:"Herb",it:"Erba",fr:"Herbe"},Nadel:{de:"Nadel",en:"Needle",it:"Ago",fr:"Aiguille"},Wurzel:{de:"Wurzel",en:"Root",it:"Radice",fr:"Racine"},Samen:{de:"Samen",en:"Seed",it:"Seme",fr:"Graine"},"Gewürz":{de:"Gewürz",en:"Spice",it:"Spezia",fr:"Épice"},Blatt:{de:"Blatt",en:"Leaf",it:"Foglia",fr:"Feuille"},Gras:{de:"Gras",en:"Grass",it:"Erba",fr:"Herbe"},Frucht:{de:"Frucht",en:"Fruit",it:"Frutto",fr:"Fruit"}};
 
-/* Duftfamilie je Zutat - aus dem Material abgeleitet (Harz, Holz, Blüte, Kraut, Nadel, Wurzel, Samen, Blatt, Frucht). */
-const FAM={
-  "Harz":"Harz","Zedernholz":"Holz","Sandelholz":"Holz","Adlerholz":"Holz","Palo Santo":"Holz","Eichenrinde":"Holz","Birkenblätter":"Blatt","Efeu":"Blatt","Flechten":"Blatt",
-  "Lavendel":"Blüte","Rose":"Blüte","Kamille":"Blüte","Holunder":"Blüte","Heidekraut":"Blüte","Silbermantel":"Blüte","Christrose":"Blüte","Ysop":"Kraut","Salbei":"Kraut","Weisser Salbei":"Kraut","Beifuss":"Kraut","Wegwarte":"Kraut","Eisenkraut":"Kraut","Wacholder":"Nadel","Tannennadeln":"Nadel","Fichtennadeln":"Nadel","Kiefernnadeln":"Nadel","Lärchennadeln":"Nadel","Schafgarbe":"Kraut","Dost":"Kraut","Quendel":"Kraut","Thymian":"Kraut","Rosmarin":"Kraut","Zitronenmelisse":"Kraut","Süssgras":"Gras","Königskerze":"Blüte","Rainfarn":"Blüte","Johanniskraut":"Blüte","Mistel":"Blatt","Alraune":"Wurzel","Meisterwurz":"Wurzel","Engelwurz":"Wurzel","Alant":"Wurzel","Baldrian":"Wurzel","Kardamom":"Samen","Sternanis":"Samen","Steppenraute":"Samen","Tonkabohne":"Samen","Nelke":"Gewürz","Zimt":"Gewürz","Vanille":"Frucht","Schlafmohn":"Samen","Weihrauch":"Harz","Myrrhe":"Harz","Styrax":"Harz","Benzoe":"Harz","Copal":"Harz","Dammar":"Harz","Labdanum":"Harz","Opoponax":"Harz","Drachenblut":"Harz","Tannenharz":"Harz","Fichtenharz":"Harz","Kiefernharz":"Harz","Lärchenharz":"Harz","Lorbeer":"Blatt","Eukalyptus":"Blatt","Kampfer":"Harz"
-};
-const FAMNAME={
-  Harz:{de:"Harz",en:"Resin",it:"Resina",fr:"Résine"},
-  Holz:{de:"Holz",en:"Wood",it:"Legno",fr:"Bois"},
-  "Blüte":{de:"Blüte",en:"Blossom",it:"Fiore",fr:"Fleur"},
-  Kraut:{de:"Kraut",en:"Herb",it:"Erba",fr:"Herbe"},
-  Nadel:{de:"Nadel",en:"Needle",it:"Ago",fr:"Aiguille"},
-  Wurzel:{de:"Wurzel",en:"Root",it:"Radice",fr:"Racine"},
-  Samen:{de:"Samen",en:"Seed",it:"Seme",fr:"Graine"},
-  "Gewürz":{de:"Gewürz",en:"Spice",it:"Spezia",fr:"Épice"},
-  Blatt:{de:"Blatt",en:"Leaf",it:"Foglia",fr:"Feuille"},
-  Gras:{de:"Gras",en:"Grass",it:"Erba",fr:"Herbe"},
-  Frucht:{de:"Frucht",en:"Fruit",it:"Frutto",fr:"Fruit"}
-};
-
-/* Wirkprofil je Zutat. Drei Gegenpol-Paare, Werte 0-3 je Pol (3 = stark).
-   Herleitung: traditionelle Räucherkunde / Aromatherapie-Literatur (u. a. Fischer-Rizzi, Kinkele, Chevalier & Gheerbrant)
-   und Duftcharakter des Materials. Keine pharmakologische Aussage - Beschreibung der überlieferten Wirkrichtung. */
 const PAIRS=[
-  {key:"ruhe",   L:{de:"beruhigt",en:"calms",it:"calma",fr:"apaise"},        R:{de:"belebt",en:"enlivens",it:"vivifica",fr:"stimule"}},
-  {key:"klaren", L:{de:"klärt",en:"clears",it:"schiarisce",fr:"éclaircit"},   R:{de:"erdet",en:"grounds",it:"radica",fr:"ancre"}},
-  {key:"nähe",   L:{de:"öffnet",en:"opens",it:"apre",fr:"ouvre"},            R:{de:"schützt",en:"protects",it:"protegge",fr:"protège"}}
+  {key:"ruhe",   L:{de:"beruhigt",en:"calms",it:"calma",fr:"apaise"},      R:{de:"belebt",en:"enlivens",it:"vivifica",fr:"stimule"}},
+  {key:"klaren", L:{de:"klärt",en:"clears",it:"schiarisce",fr:"éclaircit"}, R:{de:"erdet",en:"grounds",it:"radica",fr:"ancre"}},
+  {key:"nähe",   L:{de:"öffnet",en:"opens",it:"apre",fr:"ouvre"},           R:{de:"schützt",en:"protects",it:"protegge",fr:"protège"}}
 ];
-const W={
-  "Lavendel":[3,0,0,1,0,0],"Wegwarte":[2,0,1,1,0,0],"Eisenkraut":[1,1,1,0,0,0],"Salbei":[1,1,2,0,0,0],"Silbermantel":[2,0,0,1,0,0],
-  "Rose":[2,0,0,0,3,0],"Weissdorn":[1,1,0,1,2,0],"Styrax":[2,0,0,2,0,1],"Schlafmohn":[3,0,0,1,0,0],
-  "Holunder":[1,0,1,0,0,0],"Mistel":[1,1,1,1,1,0],"Beifuss":[0,1,2,1,1,0],"Wacholder":[0,2,2,1,0,1],
-  "Alraune":[1,0,1,3,0,0],"Eibe":[1,0,1,2,0,0],
-  "Tannennadeln":[1,2,1,2,0,0],"Fichtennadeln":[1,2,1,2,0,0],"Kiefernnadeln":[1,2,1,2,0,0],"Efeu":[1,1,0,1,0,0],"Christrose":[0,1,1,1,0,0],
-  "Ysop":[0,1,2,0,0,0],"Flechten":[0,1,1,2,0,0],"Tannenharz":[0,1,0,2,0,1],"Fichtenharz":[0,1,0,2,0,1],"Kiefernharz":[0,1,0,2,0,1],"Lärchenharz":[0,1,0,2,0,1],
-  "Rainfarn":[0,2,2,0,0,0],"Johanniskraut":[1,1,0,0,1,0],"Königskerze":[2,0,0,0,0,0],
-  "Weihrauch":[0,1,2,1,1,0],"Sandelholz":[2,0,0,2,2,0],"Meisterwurz":[0,1,1,1,0,1],"Engelwurz":[0,2,1,1,0,0],
-  "Rosmarin":[0,3,2,0,0,0],"Quendel":[0,2,1,0,0,0],"Lärchennadeln":[0,2,0,1,0,0],"Schafgarbe":[1,1,1,0,0,0],"Dost":[0,2,1,0,0,0],
-  "Süssgras":[1,0,0,1,1,0],"Alant":[0,1,1,0,0,0],
-  "Weisser Salbei":[0,1,2,0,0,0],"Zedernholz":[1,0,0,3,0,0],"Kardamom":[0,1,1,0,1,0],"Tonkabohne":[1,0,0,0,2,0],"Copal":[0,1,1,1,1,0],
-  "Myrrhe":[0,0,0,2,0,1],"Birkenblätter":[0,1,1,1,0,0],"Kamille":[3,0,0,0,0,0],"Benzoe":[2,0,0,1,0,1],"Baldrian":[3,0,0,1,0,0],
-  "Zitronenmelisse":[2,1,0,0,0,0],"Zimt":[0,2,0,0,1,0],"Nelke":[0,2,0,0,0,2],"Drachenblut":[0,0,0,1,0,3],"Vanille":[2,0,0,0,0,1],"Labdanum":[2,0,0,1,1,0],
-  "Sternanis":[0,1,1,0,0,0],"Steppenraute":[0,1,1,1,0,0],"Heidekraut":[1,0,0,1,0,0],"Eichenrinde":[0,0,0,3,0,0],"Eukalyptus":[0,3,3,0,0,0],"Kampfer":[0,3,3,0,0,0],
-  "Lorbeer":[0,1,1,0,0,0],"Opoponax":[2,0,0,2,1,0],"Adlerholz":[1,1,1,2,1,0],"Palo Santo":[1,1,2,2,0,0],"Thymian":[0,2,2,0,0,1],"Dammar":[0,0,0,1,1,0]
-};
 const WSENT={
   beruhigt:{de:"Beruhigt und lässt den Atem länger werden.",en:"Calming – lets the breath settle.",it:"Calma e allunga il respiro.",fr:"Apaise et allonge le souffle."},
   belebt:{de:"Belebt und mobilisiert – statt zu beruhigen.",en:"Enlivening and mobilising rather than calming.",it:"Vivifica e mobilita – invece di calmare.",fr:"Stimule et mobilise plutôt que d'apaiser."},
@@ -391,30 +415,41 @@ const NS='http://www.w3.org/2000/svg';
 const t = (k) => (UI[k] && UI[k][lang]) || (UI[k] && UI[k].de) || k;
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
 
-/* Gewichtung eines Zutats im Profil: Top flüchtig, Heart tragend, Base grundierend.
-   Proportion = 1-3 aus der Datenbasis. */
-function weight(note,prop){
-  const base=note==="Top"?0.8:note==="Heart"?1.0:1.1;
-  return base*(0.6+0.4*prop);
-}
+/* ======================== REIHEN ======================== */
+function blendName(r){return r[2+["de","en","it","fr"].indexOf(lang)] || r[2];}
+function ingName(g){return lang==="de"?g[1]:g[2];} /* IT/FR: Zutatennamen aus Ingredients_IT_FR.csv nachrüsten */
+function renderName(r){ return lang==="de"?r[1]:(lang==="en"?r[2]:blendName(r)); }
+
+function weight(note,prop){ return (note==="Top"?0.8:note==="Heart"?1.0:1.1)*(0.6+0.4*prop); }
 function wirkProfil(ings){
   const acc=[0,0,0,0,0,0]; let total=0;
   ings.forEach(g=>{
-    const v=W[g[1]]||W[g[2]]; if(!v) return;
-    const wt=weight(g[3],g[5]);
-    for(let i=0;i<6;i++) acc[i]+=v[i]*wt;
+    const wt=weight(g[3],g[5]!==undefined?g[5]:1);
+    for(let i=0;i<6;i++) acc[i]+=g[6+i]*wt;
     total+=wt;
   });
   const d=total||1;
-  return PAIRS.map((p,pi)=>{
-    const l=acc[pi*2]/d, r=acc[pi*2+1]/d;
-    return {pair:p, l, r, net:l-r};
-  });
+  return PAIRS.map((p,pi)=>({pair:p, l:acc[pi*2]/d, r:acc[pi*2+1]/d, net:acc[pi*2]/d-acc[pi*2+1]/d}));
+}
+function blendIngs(r){
+  return r[9].map(id=>{
+    const g=IMAP[id]; if(!g) return null;
+    return {id:g[0], de:g[1], en:g[2], note:g[3], fam:g[4], hex:g[5],
+            pol:[g[6],g[7],g[8],g[9],g[10],g[11]], eff:g[12], prop:1};
+  }).filter(Boolean);
 }
 function rosetteSVG(ings){
   const svg=el('svg',{viewBox:'-55 -55 110 110'});
   [14,30,46].forEach(r=>el('circle',{cx:0,cy:0,r:r,fill:'none',stroke:'#eee','stroke-width':.6},svg));
-  ings.forEach(g=>el('circle',{cx:g[7],cy:g[8],r:g[9]/1.55,fill:g[6],stroke:'#fff','stroke-width':.5},svg));
+  ings.forEach(g=>{
+    const i=IMAP[g.id]||g;
+    const note=g.note||i[3], hex=g.hex||i[5];
+    const rad=note==="Base"?13:note==="Heart"?30:46;
+    const idx=ings.filter(x=>(x.note||IMAP[x.id][3])===note).indexOf(g);
+    const n=ings.filter(x=>(x.note||IMAP[x.id][3])===note).length;
+    const ang=-Math.PI/2 + idx*(2*Math.PI/Math.max(1,n));
+    el('circle',{cx:Math.cos(ang)*rad,cy:Math.sin(ang)*rad,r:note==="Base"?2.4:note==="Heart"?3.6:4.0,fill:hex,stroke:'#fff','stroke-width':.5},svg);
+  });
   return svg;
 }
 function fillSelect(id,opts,val,onchange){
@@ -423,11 +458,11 @@ function fillSelect(id,opts,val,onchange){
   s.value=val; s.onchange=onchange;
 }
 function uniq(f){const s=new Set();ROWS.forEach(r=>s.add(r[f]));return [...s];}
-function profOf(r){return wirkProfil(r[7]);}
+function effsOfBlend(r){ const out=new Set(); blendIngs(r).forEach(g=>{ if(g.eff) g.eff.split(';').forEach(e=>out.add(e.trim())); }); return [...out]; }
 
 function matchWirk(r){
   const keys=Object.keys(fWirk); if(!keys.length) return true;
-  const prof=profOf(r);
+  const prof=wirkProfil(blendIngs(r));
   return keys.every(k=>{
     const [pk,side]=k.split(":"); const i=PAIRS.findIndex(p=>p.key===pk);
     const p=prof[i]; const s=side==="0"?p.l:p.r; const o=side==="0"?p.r:p.l;
@@ -435,7 +470,7 @@ function matchWirk(r){
   });
 }
 function filtered(){
-  return ROWS.filter(r=>(!fCat||r[3]===fCat)&&(!fSeason||r[5]===fSeason)&&(!fTime||r[6]===fTime)&&matchWirk(r));
+  return ROWS.filter(r=>(!fCat||r[5]===fCat)&&(!fSeason||r[7]===fSeason)&&(!fTime||r[8]===fTime)&&matchWirk(r));
 }
 function renderFilters(){
   const box=document.getElementById('wirkFilters'); box.innerHTML='';
@@ -456,7 +491,7 @@ function renderFilters(){
   });
   if(Object.keys(fWirk).length){
     const g=document.createElement('div'); g.className='fgroup';
-    const lab=document.createElement('div'); lab.className='fl'; lab.textContent='&nbsp;';
+    const lab=document.createElement('div'); lab.className='fl'; lab.innerHTML='&nbsp;';
     g.appendChild(lab);
     const b=document.createElement('button'); b.className='reset'; b.textContent=t('reset');
     b.onclick=()=>{ Object.keys(fWirk).forEach(k=>delete fWirk[k]); renderFilters(); renderGrid(); renderDetail(); };
@@ -468,8 +503,8 @@ function renderGrid(){
   filtered().forEach(r=>{
     const c=document.createElement('div');
     c.className='cell'+(sel===r[0]?' sel':'')+(sel&&sel!==r[0]?' dim':'');
-    c.appendChild(rosetteSVG(r[7]));
-    const nm=document.createElement('div'); nm.className='nm'; nm.textContent=t(r[1],r[2]); c.appendChild(nm);
+    c.appendChild(rosetteSVG(blendIngs(r)));
+    const nm=document.createElement('div'); nm.className='nm'; nm.textContent=renderName(r); c.appendChild(nm);
     c.onclick=()=>{ sel=(sel===r[0]?null:r[0]); renderGrid(); renderDetail(); };
     g.appendChild(c);
   });
@@ -478,21 +513,22 @@ function renderDetail(){
   const box=document.getElementById('detail'), pb=document.getElementById('pyrBox'), pyr=document.getElementById('pyramid'), bb=document.getElementById('bigBox'), br=document.getElementById('bigr'), lg=document.getElementById('legend');
   const r=ROWS.find(x=>x[0]===sel);
   if(!r){ box.innerHTML='<div class="empty">'+t('pickRosette')+'</div>'; pb.style.display='none'; bb.style.display='none'; document.getElementById('wirkBox').style.display='none'; return; }
-  box.innerHTML=`<div class="name">${t(r[1],r[2])}</div>
-    <div class="meta-line"><b>${CAT[r[3]][lang]||CAT[r[3]].en}</b> · ${t('series')}: ${r[4]}</div>
-    <div class="meta-line">${t('season')}: ${SEASON[r[5]][lang]||SEASON[r[5]].en} · ${t('time')}: ${TIME[r[6]][lang]||TIME[r[6]].en}</div>`;
+  const ings=blendIngs(r);
+  box.innerHTML=`<div class="name">${esc(renderName(r))}</div>
+    <div class="meta-line"><b>${CAT[r[5]][lang]||CAT[r[5]].en}</b> · ${t('series')}: ${r[6]}</div>
+    <div class="meta-line">${t('season')}: ${SEASON[r[7]][lang]||SEASON[r[7]].en} · ${t('time')}: ${TIME[r[8]][lang]||TIME[r[8]].en}</div>`;
   pb.style.display='block'; pyr.innerHTML='';
   ['Top','Heart','Base'].forEach(note=>{
-    const ings=r[7].filter(g=>g[3]===note);
+    const ins=ings.filter(g=>g.note===note);
     const lvl=document.createElement('div'); lvl.className='lvl';
     lvl.innerHTML=`<div class="tag">${NOTE[note][lang]||NOTE[note].en}</div>`;
     const dd=document.createElement('div'); dd.className='dots';
-    ings.forEach(g=>{const d=document.createElement('span');d.className='dot';d.style.background=g[6];d.title=t(g[1],g[2]);dd.appendChild(d);});
+    ins.forEach(g=>{const d=document.createElement('span');d.className='dot';d.style.background=g.hex;d.title=ingName(g);dd.appendChild(d);});
     lvl.appendChild(dd); pyr.appendChild(lvl);
   });
-  bb.style.display='block'; br.innerHTML=''; br.appendChild(rosetteSVG(r[7]));
+  bb.style.display='block'; br.innerHTML=''; br.appendChild(rosetteSVG(ings));
   const pills=document.createElement('div'); pills.style.marginTop='10px';
-  r[7].forEach(g=>{const p=document.createElement('span');p.className='pill';p.innerHTML=`<span class="dot" style="background:${g[6]};width:8px;height:8px;margin-right:4px"></span>${t(g[1],g[2])}`;pills.appendChild(p);});
+  ings.forEach(g=>{const p=document.createElement('span');p.className='pill';p.innerHTML=`<span class="dot" style="background:${g.hex};width:8px;height:8px;margin-right:4px"></span>${esc(ingName(g))}`;pills.appendChild(p);});
   box.appendChild(pills);
   lg.innerHTML='';
   ['Top','Heart','Base'].forEach(n=>{const s=document.createElement('span');s.innerHTML=`<span class="dot" style="background:#eee"></span>${NOTE[n][lang]||NOTE[n].en} (Ring)`;lg.appendChild(s);});
@@ -500,7 +536,8 @@ function renderDetail(){
   renderWirkung(r);
 }
 function renderWirkung(r){
-  document.getElementById('wirk').innerHTML=poleHTML(wirkProfil(r[7]));
+  const ings=blendIngs(r);
+  document.getElementById('wirk').innerHTML=poleHTML(wirkProfil(ings)) + chipHTML(effsOfBlend(r));
   document.getElementById('wirkBox').style.display='block';
 }
 function poleHTML(prof){
@@ -522,8 +559,9 @@ function poleHTML(prof){
     bal+='<div class="tie">'+t('balanced')+'</div>';
   } else {
     strong.slice(0,2).forEach(p=>{
-      const k=p.net>0?p.pair.L:p.pair.R;
-      bal+=`<div>${k[lang]||k.de}: ${(WSENT[k.de]||WSENT[pairKey(p,true)])[lang]}</div>`;
+      const lbl=p.net>0?(p.pair.L[0]):(p.pair.R[0]);
+      const sw=t(lbl==="beruhigt"?"bal_beruhigt":lbl==="belebt"?"bal_belebt":lbl==="klärt"?"bal_klärt":lbl==="erdet"?"bal_erdet":lbl==="öffnet"?"bal_öffnet":"bal_schützt");
+      bal+=`<div>${lbl}: ${sw}</div>`;
     });
   }
   bal+='</div>';
@@ -531,7 +569,14 @@ function poleHTML(prof){
   html+=`<div class="poles-note">${t('polesNote')}</div>`;
   return html;
 }
-function pairKey(p,left){ return ""; }
+function chipHTML(effs){
+  if(!effs.length) return '';
+  let h='<div class="efflab">'+t('effMore')+'</div><div class="effchips">';
+  effs.forEach(e=>{ const nm=EFFECTS[e]; h+=`<span class="effchip">${nm?(nm[lang]||nm.en):e}</span>`; });
+  h+='</div>';
+  return h;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 function applyStaticTexts(){
   document.getElementById('title').textContent=t('title');
@@ -562,32 +607,33 @@ function setLang(l){
   initSelectors(); renderFilters(); renderGrid(); renderDetail(); initMixer();
 }
 function initSelectors(){
-  fillSelect('catSel',[['',lang==='de'?'Alle Kategorien':lang==='it'?'Tutte le categorie':lang==='fr'?'Toutes les catégories':'All categories'],...uniq(3).map(v=>[v,(CAT[v]&&CAT[v][lang])||v])],fCat,v=>{fCat=v.target.value;renderGrid();renderDetail();});
-  fillSelect('seasonSel',[['',lang==='de'?'Alle Jahreszeiten':lang==='it'?'Tutte le stagioni':lang==='fr'?'Toutes les saisons':'All seasons'],...uniq(5).map(v=>[v,(SEASON[v]&&SEASON[v][lang])||v])],fSeason,v=>{fSeason=v.target.value;renderGrid();renderDetail();});
-  fillSelect('timeSel',[['',lang==='de'?'Alle Tageszeiten':lang==='it'?'Tutti i momenti':lang==='fr'?'Tous les moments':'All times'],...uniq(6).map(v=>[v,(TIME[v]&&TIME[v][lang])||v])],fTime,v=>{fTime=v.target.value;renderGrid();renderDetail();});
+  const allCat=lang==='de'?'Alle Kategorien':lang==='it'?'Tutte le categorie':lang==='fr'?'Toutes les catégories':'All categories';
+  const allS=lang==='de'?'Alle Jahreszeiten':lang==='it'?'Tutte le stagioni':lang==='fr'?'Toutes les saisons':'All seasons';
+  const allT=lang==='de'?'Alle Tageszeiten':lang==='it'?'Tutti i momenti':lang==='fr'?'Tous les moments':'All times';
+  fillSelect('catSel',[['',allCat],...uniq(5).map(v=>[v,(CAT[v]&&CAT[v][lang])||v])],fCat,v=>{fCat=v.target.value;renderGrid();renderDetail();});
+  fillSelect('seasonSel',[['',allS],...uniq(7).map(v=>[v,(SEASON[v]&&SEASON[v][lang])||v])],fSeason,v=>{fSeason=v.target.value;renderGrid();renderDetail();});
+  fillSelect('timeSel',[['',allT],...uniq(8).map(v=>[v,(TIME[v]&&TIME[v][lang])||v])],fTime,v=>{fTime=v.target.value;renderGrid();renderDetail();});
 }
 
-/* ============ Mischer ============ */
-const ING_POOL=[];
-(function(){const seen=new Set();ROWS.forEach(r=>r[7].forEach(g=>{if(seen.has(g[0]))return;seen.add(g[0]);ING_POOL.push(g);}));ING_POOL.sort((a,b)=>a[1].localeCompare(b[1],"de"));})();
+/* ========================= Mischer ========================= */
+const ING_POOL=ING.map((g,i)=>({id:g[0],de:g[1],en:g[2],note:g[3],fam:g[4],hex:g[5],
+  pol:[g[6],g[7],g[8],g[9],g[10],g[11]], eff:g[12], prop:1})).sort((a,b)=>a.de.localeCompare(b.de,"de"));
 let slots=[];
 const mixState={fam:'',note:'',eff:''};
 
-function famOf(g){return FAM[g[1]]||FAM[g[2]]||"";}
 function ingOpts(){
   return ING_POOL.filter(g=>{
-    if(mixState.fam && famOf(g)!==mixState.fam) return false;
-    if(mixState.note && g[3]!==mixState.note) return false;
+    if(mixState.fam && g.fam!==mixState.fam) return false;
+    if(mixState.note && g.note!==mixState.note) return false;
     if(mixState.eff){
-      const v=W[g[1]]||W[g[2]]||[0,0,0,0,0,0];
       const [pi,side]=mixState.eff.split(":"); const i=PAIRS.findIndex(p=>p.key===pi);
-      if(!(v[i*2+(+side)]>0)) return false;
+      if(!(g.pol[i*2+(+side)]>0)) return false;
     }
     return true;
   });
 }
 function initMixer(){
-  const fams=[...new Set(ING_POOL.map(famOf).filter(Boolean))].sort();
+  const fams=[...new Set(ING_POOL.map(g=>g.fam).filter(Boolean))].sort();
   fillSelect('famSel',[['',t('allFam')],...fams.map(f=>[f,(FAMNAME[f]&&FAMNAME[f][lang])||f])],mixState.fam,v=>{mixState.fam=v.target.value;renderSlots();updateMixCount();});
   fillSelect('noteSel',[['',t('allNote')],['Top',NOTE.Top[lang]],['Heart',NOTE.Heart[lang]],['Base',NOTE.Base[lang]]],mixState.note,v=>{mixState.note=v.target.value;renderSlots();updateMixCount();});
   const effOpts=[['',t('allEff')]];
@@ -604,27 +650,27 @@ function makeSlotRow(s,i){
   const idx=document.createElement('div'); idx.className='idx'; idx.textContent=(i+1); row.appendChild(idx);
 
   const selWrap=document.createElement('div');
-  const sw=document.createElement('span'); sw.className='swatch'; sw.style.background=s? s.ing[6] : '#ddd'; selWrap.appendChild(sw);
+  const sw=document.createElement('span'); sw.className='swatch'; sw.style.background=s? s.hex : '#ddd'; selWrap.appendChild(sw);
   const sel=document.createElement('select');
-  const cur=s?s.ing[0]:'';
+  const cur=s?s.id:'';
   const opts=ingOpts();
   sel.appendChild(Object.assign(document.createElement('option'),{value:'',textContent:t('pickIng')}));
-  opts.forEach(g=>sel.appendChild(Object.assign(document.createElement('option'),{value:g[0],textContent:t(g[1],g[2])})));
-  if(cur && !opts.some(g=>g[0]===cur)){
-    const g=ING_POOL.find(x=>x[0]===cur); if(g) sel.appendChild(Object.assign(document.createElement('option'),{value:g[0],textContent:t(g[1],g[2])}));
+  opts.forEach(g=>sel.appendChild(Object.assign(document.createElement('option'),{value:g.id,textContent:ingName(g)})));
+  if(cur && !opts.some(g=>g.id===cur)){
+    const g=ING_POOL.find(x=>x.id===cur); if(g) sel.appendChild(Object.assign(document.createElement('option'),{value:g.id,textContent:ingName(g)}));
   }
   sel.value=cur;
   sel.onchange=()=>{
-    const g=ING_POOL.find(x=>x[0]===sel.value);
-    if(!g){ slots[i]=null; } else { slots[i]={ing:g, prop:(slots[i]&&slots[i].prop)||g[5]}; }
+    const g=ING_POOL.find(x=>x.id===sel.value);
+    if(!g){ slots[i]=null; } else { slots[i]={...g, prop:(slots[i]&&slots[i].prop)||1}; }
     renderSlots(); renderMixFeedback();
   };
   selWrap.appendChild(sel);
   row.appendChild(selWrap);
 
-  /* Duftnote: FEST aus der Zutat – nur Anzeige, kein editierbares Feld */
+  /* Duftnote: FEST aus der Zutat – nur Anzeige */
   const note=document.createElement('div'); note.className='ro';
-  note.textContent = s ? (NOTE[s.ing[3]][lang]||NOTE[s.ing[3]].en) : '—';
+  note.textContent = s ? (NOTE[s.note][lang]||NOTE[s.note].en) : '—';
   row.appendChild(note);
 
   const prop=document.createElement('select'); prop.className='note';
@@ -649,20 +695,18 @@ function renderSlots(){
   }
 }
 function mixIngs(){
-  return slots.filter(Boolean).map(s=>{
-    const g=s.ing.slice();
-    g[5]=s.prop;   /* nur die Proportion ist pro Mischung; Note bleibt g[3] */
-    return g;
-  });
+  return slots.filter(Boolean).map(s=>({id:s.id,de:s.de,en:s.en,note:s.note,fam:s.fam,hex:s.hex,
+    pol:s.pol,eff:s.eff,prop:s.prop}));
 }
 function renderMixFeedback(){
   const box=document.getElementById('mixWirk');
   const ings=mixIngs();
   if(!ings.length){ box.innerHTML='<div class="empty">'+t('nonePicked')+'</div>'; document.getElementById('mixNote').innerHTML=''; document.getElementById('matchBox').style.display='none'; return; }
-  box.innerHTML=poleHTML(wirkProfil(ings));
+  const effs=new Set(); ings.forEach(g=>{ if(g.eff) g.eff.split(';').forEach(e=>effs.add(e.trim())); });
+  box.innerHTML=poleHTML(wirkProfil(ings)) + chipHTML([...effs]);
 
   const bands={Top:0,Heart:0,Base:0}; let tot=0;
-  ings.forEach(g=>{const w=weight(g[3],g[5]); bands[g[3]]+=w; tot+=w;});
+  ings.forEach(g=>{const w=weight(g.note,g.prop); bands[g.note]+=w; tot+=w;});
   let nh='';
   ['Top','Heart','Base'].forEach(n=>{
     const pct=Math.round(bands[n]/(tot||1)*100);
@@ -672,7 +716,7 @@ function renderMixFeedback(){
 
   const my=wirkProfil(ings);
   const scored=ROWS.map(r=>{
-    const p=wirkProfil(r[7]);
+    const p=wirkProfil(blendIngs(r));
     let d=0; my.forEach((m,i)=>{ d+=Math.abs(m.net-p[i].net); });
     return {r, sim: Math.max(0, 1 - d/6)};
   }).sort((a,b)=>b.sim-a.sim).slice(0,3);
@@ -681,17 +725,15 @@ function renderMixFeedback(){
   let h=`<div class="lead">${t('closest')}</div>`;
   scored.forEach(s=>{
     const pct=Math.round(s.sim*100);
-    h+=`<div class="matchrow"><span class="nm">${esc(t(s.r[1],s.r[2]))}</span><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>`;
+    h+=`<div class="matchrow"><span class="nm">${esc(renderName(s.r))}</span><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div>`;
   });
   h+=`<div class="kid" style="margin-top:6px">${t('closestNote')}</div>`;
   mb.innerHTML=h;
 }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-
 function addSlot(note){
   const opts=ingOpts();
-  const g=opts.find(x=>x[3]===note) || opts[0] || ING_POOL[0];
-  slots.push({ing:g, prop:g?g[5]:1});
+  const g=opts.find(x=>x.note===note) || opts[0] || ING_POOL[0];
+  slots.push({...g, prop:1});
   renderSlots(); renderMixFeedback();
 }
 document.getElementById('btnAdd').onclick=()=>addSlot('Heart');
@@ -700,22 +742,8 @@ document.getElementById('btnClear').onclick=()=>{ slots=[]; renderSlots(); rende
 document.getElementById('btnSave').onclick=()=>{
   const ings=mixIngs(); if(!ings.length) return;
   const id='BL'+(ROWS.length+1).toString().padStart(3,'0');
-  const r=[id, t('customBlend')+' '+ROWS.length, 'Custom blend '+ROWS.length, 'relaxation', t('customSeries'), 'all-year', 'evening', ings];
-  const perNote={Top:[],Heart:[],Base:[]};
-  ings.forEach(g=>perNote[g[3]].push(g));
-  ['Base','Heart','Top'].forEach(n=>{
-    const ring=n==='Base'?1:n==='Heart'?2:3;
-    const rad=ring===1?13:ring===2?30:46;
-    const already=perNote[n].length;
-    perNote[n].forEach((g,k)=>{
-      const ang=-Math.PI/2 + k*(2*Math.PI/Math.max(1,already));
-      g[7]=Math.round(Math.cos(ang)*rad*100)/100;
-      g[8]=Math.round(Math.sin(ang)*rad*100)/100;
-      g[9]=ring===1?4.6:ring===2?7.2:8.1;
-    });
-  });
-  ROWS.push(r);
-  sel=id;
+  const r=[id, t('customBlend')+' '+ROWS.length, 'Custom blend '+ROWS.length, 'Miscela personale '+ROWS.length, 'Mélange personnel '+ROWS.length, 'relaxation', t('customSeries'), 'all-year', 'evening', ings.map(g=>g.id)];
+  ROWS.push(r); sel=id;
   renderGrid(); renderDetail();
   document.getElementById('mixCount').textContent=t('appended').replace('{id}',id);
 };
