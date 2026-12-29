@@ -929,6 +929,8 @@ function svgEl(n,a){ var e=document.createElementNS(NS,n); if(a) for(var k in a)
 var RINGS = [{n:"Base", r:30},{n:"Heart", r:46},{n:"Top", r:62}];
 
 function drawRosette(ing, size){
+  /* Wenn eine d3-Fassung geladen ist (index2), diese verwenden. */
+  if (window.__aaRosette) return window.__aaRosette(ing, size);
   var s = size||300;
   var svg = svgEl("svg",{viewBox:"-80 -80 160 160", width:s, height:s, "class":"rosette"});
   RINGS.forEach(function(R){
@@ -936,13 +938,29 @@ function drawRosette(ing, size){
   });
   ing.forEach(function(it){
     var x=it[6], y=it[7], d=it[8]||6, hex=it[5]||"#bbb";
-    var c = svgEl("circle",{cx:x, cy:-y, r:d, fill:hex, stroke:"#fff", "stroke-width":0.8});
+    /* Helle/weisse Fuellungen bekommen eine dunkle Umrandung, damit sie
+       auf dem hellen Grund sichtbar bleiben. */
+    var stroke = isLight(hex) ? "#5a544c" : "#fff";
+    var sw = isLight(hex) ? 1.1 : 0.8;
+    var c = svgEl("circle",{cx:x, cy:-y, r:d, fill:hex, stroke:stroke, "stroke-width":sw});
     var ttl = svgEl("title"); ttl.textContent = iName(it[0])+" ("+t("note_"+it[1])+", ×"+(it[4]||1)+")";
     c.appendChild(ttl);
     svg.appendChild(c);
   });
   return svg;
 }
+
+/* Relativer Helligkeitswert einer Hex-Farbe (0 = schwarz, 255 = weiss). */
+function hexLum(hex){
+  if (!hex) return 255;
+  hex = String(hex).replace("#","");
+  if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+  var r = parseInt(hex.substr(0,2),16), g = parseInt(hex.substr(2,2),16), b = parseInt(hex.substr(4,2),16);
+  if (isNaN(r)||isNaN(g)||isNaN(b)) return 255;
+  return 0.299*r + 0.587*g + 0.114*b;
+}
+/* Ab dieser Helligkeit gilt ein Punkt als "hell" und braucht eine Umrandung. */
+function isLight(hex){ return hexLum(hex) > 165; }
 function ingFromBlend(id){
   /* normalize to [id, de, en, note, prop, hex, x, y, dot] */
   var b=BLEND[id]; if(!b) return [];
