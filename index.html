@@ -78,6 +78,12 @@ footer.foot{border-top:1px solid var(--line);margin-top:30px;padding-top:10px}
 .svgwrap{max-width:560px;margin:10px 0}
 .svgwrap svg{width:100%;height:auto;display:block}
 .schemenote{font-size:13px;max-width:560px;margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--warn);color:var(--fg);background:transparent}
+.intro{padding-top:24px}
+.howto{display:flex;gap:32px;align-items:flex-start;margin-top:24px;flex-wrap:wrap}
+.howtoImg{flex:1 1 320px;min-width:280px}
+.howtoTxt{flex:1 1 320px;min-width:280px}
+.howtoHead{font-size:18px;font-weight:700;margin:0 0 12px;line-height:1.3;color:var(--fg)}
+.howtoP{font-size:13.5px;line-height:1.55;margin:0 0 14px;color:var(--fg)}
 .langsw{display:flex;gap:4px;margin-top:10px}
 .langb{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--mut);cursor:pointer}
 .langb:hover{color:var(--fg)}
@@ -761,7 +767,7 @@ window.RA.TIMES = ["Morgen","Nachmittag","Abend","Nacht","Morgengrauen"];
 
 /* ---- _aa_part8.js ---- */
 /* ---- _aa_part8.js ---- */
-/* Einleitung und Schaubild-Labels, 4-sprachig: [DE, EN, IT, FR] */
+/* Einleitung, Anleitung und Schaubild-Labels, 4-sprachig: [DE, EN, IT, FR] */
 
 window.RA.INTRO = {
  de:[
@@ -782,12 +788,44 @@ window.RA.INTRO = {
  ]
 };
 
+/* Anleitung: Überschrift + Absätze, 4-sprachig */
+window.RA.HOWTO = {
+ head: [
+  "So funktioniert ein Stövchen",
+  "How an incense burner works",
+  "Come funziona un braciere",
+  "Comment fonctionne un brûleur"
+ ],
+ paras: {
+  de: [
+   "Stelle das Speckstein- oder Keramik-Stövchen auf eine hitzefeste Unterlage. Setze ein Teelicht in die Öffnung. Fülle die Schale zur Hälfte mit Räuchersand und forme eine leichte Mulde. Lege das Räuchermittel in die Mulde im Sand.",
+   "Das Teelicht erwärmt den Sand. Der Sand gibt die Hitze gleichmässig an das Räuchermittel ab. So entfaltet sich der Duft langsam, sanft und ohne Rauch.",
+   "Wähle ein kleines Stövchen mit rund 7 cm Durchmesser. Bei grösseren Stövchen verteilt sich die Hitze zu stark und das Räuchermittel erwärmt sich nicht genug."
+  ],
+  en: [
+   "Place the soapstone or ceramic incense burner on a heat-resistant base. Insert a tealight into the opening. Fill the bowl halfway with incense sand and form a small hollow. Place the incense on the sand.",
+   "The tealight heats the sand. The sand transfers the heat evenly to the incense. This releases the fragrance slowly, gently and without smoke.",
+   "Choose an incense burner with a diameter of about 7 cm. Larger burners disperse the heat too much and the incense will not warm sufficiently."
+  ],
+  it: [
+   "Colloca il braciere in pietra ollare o in ceramica su una base resistente al calore. Inserisci una candela da tè nell'apertura. Riempì la ciotola a metà con sabbia per incenso e forma una piccola concavità. Posiziona l'incenso nella concavità sulla sabbia.",
+   "La candela da tè riscalda la sabbia. La sabbia trasmette il calore in modo uniforme all'incenso. Così il profumo si sprigiona lentamente, delicatamente e senza fumo.",
+   "Scegli un braciere piccolo, con un diametro di circa 7 cm. Con bracieri più grandi il calore si disperde troppo e l'incenso non si riscalda a sufficienza."
+  ],
+  fr: [
+   "Placez le brûleur en stéatite ou en céramique sur un socle résistant à la chaleur. Insérez une bougie chauffe-plat dans l'ouverture. Remplissez la coupelle à moitié de sable à encens et formez une petite dépression. Déposez l'encens dans le creux, sur le sable.",
+   "La bougie chauffe-plat réchauffe le sable. Le sable transmet la chaleur uniformément à l'encens. Le parfum se libère ainsi lentement, doucement et sans fumée.",
+   "Choisissez un petit brûleur d'environ 7 cm de diamètre. Avec un brûleur plus grand, la chaleur se disperse trop et l'encens ne chauffe pas assez."
+  ]
+ }
+};
+
 window.RA.SCHEM = {
  title:["Räucherstövchen – Querschnitt","Incense Burner – Cross Section","Braciere per incenso – sezione","Brûleur d'encens – coupe"],
  incense:["Räuchergut","Incense","Incenso","Encens"],
  sand:["Räuchersand","Incense sand","Sabbia per incenso","Sable à encens"],
  bowl:["Räucherschale","Bowl","Ciotola","Coupelle"],
- tealight:["Teelicht","Tealight","Tealight","Bougie chauffe-plat"],
+ tealight:["Teelicht","Tealight","Candela da tè","Bougie chauffe-plat"],
  burner:["Stövchen","Incense burner","Braciere","Brûleur"],
  base:["Hitzebeständige Unterlage","Heat-resistant base","Base termoresistente","Socle résistant à la chaleur"]
 };
@@ -926,7 +964,7 @@ function header(){
   var sub = el("p","sub",t("subtitle"));
   h.appendChild(sub);
   var tabs = el("div","tabs");
-  [["discover",t("tabDiscover")],["mix",t("tabMix")],["intro",t("tabIntro")],["schema",t("tabSchema")]].forEach(function(x){
+  [["intro",t("tabIntro")],["discover",t("tabDiscover")],["mix",t("tabMix")]].forEach(function(x){
     var b = el("button", "tab"+(state.view===x[0]?" on":""), x[1]);
     b.onclick = function(){ state.view=x[0]; render(); };
     tabs.appendChild(b);
@@ -1289,7 +1327,7 @@ render();
 })();
 
 /* ---- _aa_app4.js ---- */
-/* ---------- Zusatz-Tabs: Einleitung + Schaubild ----------
+/* ---------- Zusatz-Tab: Einleitung + Schaubild + Anleitung ----------
    Diese Datei laeuft ausserhalb der IIFE von app1: LANG/LANGS/t/state
    sind dort lokal. Deshalb hier eigene Helfer, die auf window.RA lesen. */
 function aaEl(tag,cls,txt){
@@ -1313,29 +1351,50 @@ function aaLang(){
 }
 
 function introView(){
+  var li = aaLang();
+  var key = AA_LANGS[li];
   var w = aaEl("div","intro");
-  var set = (window.RA.INTRO && window.RA.INTRO[AA_LANGS[aaLang()]]) || [];
+
+  /* Einleitung */
+  var set = (window.RA.INTRO && window.RA.INTRO[key]) || [];
   set.forEach(function(p){
     w.appendChild(aaEl("p","introP", p));
   });
-  return w;
-}
 
-function schemaView(){
-  var li = aaLang();
-  var w = aaEl("div","schema");
-  var key = AA_LANGS[li];
+  /* Schaubild + Anleitung nebeneinander */
+  var two = aaEl("div","howto");
+  var left = aaEl("div","howtoImg");
   var svg = (window.RA_SVG && window.RA_SVG[key]) || "";
   if (svg){
     var holder = aaEl("div","svgwrap");
     holder.innerHTML = svg;
-    w.appendChild(holder);
-  } else {
-    w.appendChild(aaEl("p","empty", "SVG fehlt: " + key));
+    left.appendChild(holder);
   }
+  two.appendChild(left);
+
+  var right = aaEl("div","howtoTxt");
+  var H = window.RA.HOWTO;
+  if (H){
+    right.appendChild(aaEl("h2","howtoHead", (H.head && H.head[li]) || ""));
+    var ps = (H.paras && H.paras[key]) || [];
+    ps.forEach(function(p){
+      right.appendChild(aaEl("p","howtoP", p));
+    });
+  }
+  two.appendChild(right);
+  w.appendChild(two);
+
+  /* Hinweis zum Durchmesser */
   var note = (window.RA.SCHEM_NOTE && window.RA.SCHEM_NOTE[li]) || "";
   if (note) w.appendChild(aaEl("p","schemenote", note));
+
   return w;
+}
+
+/* Schaubild-Tab entfernt: Einleitung + Schaubild sind jetzt ein Tab.
+   schemaView bleibt als Fallback stehen. */
+function schemaView(){
+  return introView();
 }
 
 </script>
