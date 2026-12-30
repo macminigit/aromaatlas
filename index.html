@@ -48,7 +48,7 @@ header.top{border-bottom:1px solid var(--line);padding-bottom:12px}
 .effc{flex:1;min-width:280px}
 .poles{display:flex;flex-direction:column;gap:5px;margin:6px 0 4px;max-width:420px}
 .pole{display:flex;align-items:center;gap:8px}
-.plbl{font-size:12px;width:70px;flex:none;color:var(--fg)}
+.plbl{font-size:12px;width:96px;flex:none;color:var(--fg)}
 .ptrack{position:relative;flex:1;height:14px;background:#efece6;border-radius:7px;overflow:hidden}
 .pfill{height:100%;background:var(--acc);border-radius:7px}
 .pval{position:absolute;right:6px;top:0;font-size:10px;line-height:14px;color:var(--mut)}
@@ -158,7 +158,14 @@ window.RA.BLEND_NAMES = {
  BL047:["Herzensheiler","Heart Healer","Guaritore del cuore","Guérisseur du cœur"],
  BL048:["Selbstvertrauen","Self-Confidence","Fiducia in sé","Confiance en soi"],
  BL049:["Stilles Wasser","Still Waters","Acque tranquille","Eaux tranquilles"],
- BL050:["Fest","Festival","Festa","Célébration"]
+ BL050:["Fest","Festival","Festa","Célébration"],
+ BL051:["Frische Wiese","Fresh Meadow","Prato fresco","Prairie fraîche"],
+ BL052:["Würzige Saat","Spiced Seed","Seme speziato","Graine épicée"],
+ BL053:["Sonnige Schalen","Sunny Peels","Buccce al sole","Écorces au soleil"],
+ BL054:["Bienenwachs & Harz","Beeswax & Resin","Cera d'api e resina","Cire d'abeille et résine"],
+ BL055:["Iris & Kakao","Iris & Cacao","Iris e cacao","Iris et cacao"],
+ BL056:["Adler · Sandel · Ambra","Agar · Sandal · Ambergris","Agar · Sandalo · Ambra","Agar · Santal · Ambre gris"],
+ BL057:["Alle Neuen","All New Ones","Tutte le nuove","Toutes les nouvelles"]
 };
 
 /* ---- _aa_part2.js ---- */
@@ -503,6 +510,42 @@ window.RA.ROWS = [
  ["ING069","Zitronenmelisse","Lemon Balm","Top",1,"#B4D941",0,-46,8.1]]]
 ];
 
+/* RA.ROWS_EXTRA — Hexenbuch-Zusatzrosetten (von _aa_geo.js erzeugt) */
+window.RA.ROWS_EXTRA = [["BL051","Kräuter","Frische Wiese","ganzjährig","Morgen",[["ING071","Pfefferminze","Peppermint","Top",1,"#A8E0A0",62,0,8.1],
+["ING072","Majoran","Marjoram","Heart",1,"#B5A17C",46,0,8.1],
+["ING073","Basilikum","Basil","Heart",1,"#7DB233",-23,39.84,8.1],
+["ING074","Estragon","Tarragon","Heart",1,"#8A9E52",-23,-39.84,8.1]]],
+["BL052","Samen","Würzige Saat","ganzjährig","Abend",[["ING075","Fenchel","Fennel","Heart",1,"#C8B560",46,0,8.1],
+["ING076","Anis","Anise","Heart",1,"#B99C6A",0,46,8.1],
+["ING077","Koriander","Coriander","Heart",1,"#C4B58A",-46,0,8.1],
+["ING078","Kreuzkümmel","Cumin","Heart",1,"#9C6B3F",0,-46,8.1]]],
+["BL053","Zitrus","Sonnige Schalen","Sommer","Nachmittag",[["ING079","Bitterorange (Schale)","Bitter Orange Peel","Top",1,"#E8A33D",62,0,8.1],
+["ING080","Bergamotte","Bergamot","Top",1,"#C9C447",-62,0,8.1],
+["ING081","Hibiskus","Hibiscus","Heart",1,"#B5335A",46,0,8.1]]],
+["BL054","Harz","Bienenwachs & Harz","ganzjährig","Abend",[["ING082","Bienenwachs","Beeswax","Base",1,"#E6C88E",30,0,8.1],
+["ING083","Mastix","Mastic","Base",1,"#D9D2A8",-30,0,8.1]]],
+["BL055","Wurzel","Iris & Kakao","Winter","Abend",[["ING084","Iris-Wurzel","Orris Root","Base",1,"#C9B9CE",30,0,8.1],
+["ING085","Kakao (Nibs)","Cacao Nibs","Base",1,"#5A3A28",-30,0,8.1]]],
+["BL056","Kostbar","Adler · Sandel · Ambra","ganzjährig","Nacht",[["ING064","Adlerholz","Agarwood","Base",1,"#bbb",30,0,8.1],
+["ING044","Sandelholz","Sandalwood","Base",1,"#bbb",-15,25.98,8.1],
+["ING086","Ambra","Ambergris","Base",1,"#B0A08A",-15,-25.98,8.1]]],
+["BL057","Erweiterung","Alle Neuen","ganzjährig","Nacht",[["ING071","Pfefferminze","Peppermint","Top",1,"#A8E0A0",62,0,8.1],
+["ING079","Bitterorange (Schale)","Bitter Orange Peel","Top",1,"#E8A33D",-31,53.69,8.1],
+["ING080","Bergamotte","Bergamot","Top",1,"#C9C447",-31,-53.69,8.1],
+["ING072","Majoran","Marjoram","Heart",1,"#B5A17C",46,0,8.1],
+["ING073","Basilikum","Basil","Heart",1,"#7DB233",32.53,32.53,8.1],
+["ING074","Estragon","Tarragon","Heart",1,"#8A9E52",0,46,8.1],
+["ING075","Fenchel","Fennel","Heart",1,"#C8B560",-32.53,32.53,8.1],
+["ING076","Anis","Anise","Heart",1,"#B99C6A",-46,0,8.1],
+["ING077","Koriander","Coriander","Heart",1,"#C4B58A",-32.53,-32.53,8.1],
+["ING078","Kreuzkümmel","Cumin","Heart",1,"#9C6B3F",0,-46,8.1],
+["ING081","Hibiskus","Hibiscus","Heart",1,"#B5335A",32.53,-32.53,8.1],
+["ING082","Bienenwachs","Beeswax","Base",1,"#E6C88E",30,0,8.1],
+["ING083","Mastix","Mastic","Base",1,"#D9D2A8",9.27,28.53,8.1],
+["ING084","Iris-Wurzel","Orris Root","Base",1,"#C9B9CE",-24.27,17.63,8.1],
+["ING085","Kakao (Nibs)","Cacao Nibs","Base",1,"#5A3A28",-24.27,-17.63,8.1],
+["ING086","Ambra","Ambergris","Base",1,"#B0A08A",9.27,-28.53,8.1]]]];
+
 /* ---- _aa_part3.js ---- */
 /* ING: [ID, DE, EN, IT, FR, Note, Familie, [PolCalm,PolEnl,PolClr,PolGrd,PolOpn,PolPrt], "Effects"] */
 window.RA.ING = {
@@ -535,14 +578,14 @@ ING026:["Christrose","Christmas Rose","Rosa di Natale","Rose de Noël","Heart","
 ING027:["Ysop","Hyssop","Issopo","Hysope","Heart","Kraut",[0,1,2,0,0,0],"Cleansing;Spiritual"],
 ING028:["Rainfarn","Tansy","Tanaceto","Tanaisie","Top","Kraut",[0,2,2,0,0,0],"Energy;Cleansing"],
 ING029:["Königskerze","Mullein","Verbasco","Molène","Heart","Kraut",[2,0,0,0,0,0],"Relaxation;Protection"],
-ING030:["Johanniskraut","St. John's Wort","Iperico","Millepertuis","Top","Kraut",[1,1,0,0,1,0],"Energy;Joy;Healing"],
+ING030:["Johanniskraut","St. John's Wort","Iperico","Millepertuis","Top","Kraut",[1,1,0,0,1,0],"Energy;Happiness;Healing"],
 ING031:["Meisterwurz","Masterwort","Imperatoria","Impératoire","Base","Wurzel",[0,1,1,1,0,1],"Energy;Protection"],
 ING032:["Engelwurz","Angelica","Angelica","Angélique","Base","Wurzel",[0,2,1,1,0,0],"Protection;Spiritual"],
 ING033:["Schafgarbe","Yarrow","Achillea","Achillée","Heart","Kraut",[1,1,1,0,0,0],"Healing;Clarity;Protection"],
-ING034:["Oregano / Dost","Oregano","Origano","Origan","Heart","Gewürz",[0,2,1,0,0,0],"Energy;Joy"],
+ING034:["Oregano / Dost","Oregano","Origano","Origan","Heart","Gewürz",[0,2,1,0,0,0],"Energy;Happiness"],
 ING035:["Rosmarin","Rosemary","Rosmarino","Romarin","Top","Kraut",[0,3,2,0,0,0],"Energy;Focus;Clarity"],
 ING036:["Quendel","Wild Thyme","Timo selvatico","Serpolet","Top","Kraut",[0,2,1,0,0,0],"Energy;Protection"],
-ING037:["Süssgras","Sweetgrass","Erba dolce","Herbe douce","Heart","Gras",[1,0,0,1,1,0],"Joy;Healing;Spiritual"],
+ING037:["Süssgras","Sweetgrass","Erba dolce","Herbe douce","Heart","Gras",[1,0,0,1,1,0],"Happiness;Healing;Spiritual"],
 ING038:["Weihrauch","Frankincense","Incenso","Encens","Base","Harz",[0,1,2,1,1,0],"Meditation;Cleansing;Spiritual"],
 ING039:["Alant","Elecampane","Enula","Aunée","Base","Wurzel",[0,1,1,0,0,0],"Energy;Protection"],
 ING040:["Myrrhe","Myrrh","Mirra","Myrrhe","Base","Harz",[0,0,0,2,0,1],"Grounding;Healing;Meditation"],
@@ -574,8 +617,24 @@ ING065:["Himalaya-Rhododendron","Himalayan Rhododendron","Rododendro dell'Himala
 ING066:["Steppenraute","Syrian Rue","Ruta siriana","Rue syrienne","Base","Kraut",[0,1,1,1,0,0],"Spiritual;Dreams"],
 ING067:["Thymian","Thyme","Timo","Thym","Top","Kraut",[0,2,2,0,0,1],"Energy;Focus;Protection"],
 ING068:["Eukalyptus","Eucalyptus","Eucalipto","Eucalyptus","Top","Frisch",[0,3,3,0,0,0],"Focus;Clarity;Cleansing"],
-ING069:["Zitronenmelisse","Lemon Balm","Melissa","Mélisse","Top","Frisch",[2,1,0,0,0,0],"Energy;Relaxation;Joy"],
-ING070:["Baldrian","Valerian","Valeriana","Valériane","Base","Wurzel",[3,0,0,1,0,0],"Relaxation;Grounding;Sleep"]
+ING069:["Zitronenmelisse","Lemon Balm","Melissa","Mélisse","Top","Frisch",[2,1,0,0,0,0],"Energy;Relaxation;Happiness"],
+ING070:["Baldrian","Valerian","Valeriana","Valériane","Base","Wurzel",[3,0,0,1,0,0],"Relaxation;Grounding;Sleep"],
+ING071:["Pfefferminze","Peppermint","Menta piperita","Menthe poivrée","Top","Kraut",[0,0,0,0,0,0],"Energy;Clarity;Cleansing"],
+ING072:["Majoran","Marjoram","Maggiorana","Marjolaine","Heart","Kraut",[0,0,0,0,0,0],"Comfort;Relaxation;Protection"],
+ING073:["Basilikum","Basil","Basilico","Basilic","Heart","Kraut",[0,0,0,0,0,0],"Happiness;Clarity;Protection"],
+ING074:["Estragon","Tarragon","Dragoncello","Estragon","Heart","Kraut",[0,0,0,0,0,0],"Energy;Clarity"],
+ING075:["Fenchel","Fennel","Finocchio","Fenouil","Heart","Samen",[0,0,0,0,0,0],"Relaxation;Grounding;Cleansing"],
+ING076:["Anis","Anise","Anice","Anis","Heart","Samen",[0,0,0,0,0,0],"Relaxation;Comfort;Spiritual"],
+ING077:["Koriander","Coriander","Coriandolo","Coriandre","Heart","Samen",[0,0,0,0,0,0],"Clarity;Focus;Grounding"],
+ING078:["Kreuzkümmel","Cumin","Cumino","Cumin","Heart","Samen",[0,0,0,0,0,0],"Grounding;Protection;Energy"],
+ING079:["Bitterorange (Schale)","Bitter Orange Peel","Buccia di arancia amara","Zeste d'orange amère","Top","Frucht",[0,0,0,0,0,0],"Happiness;Energy;Relaxation"],
+ING080:["Bergamotte","Bergamot","Bergamotto","Bergamote","Top","Frucht",[0,0,0,0,0,0],"Happiness;Relaxation;Clarity"],
+ING081:["Hibiskus","Hibiscus","Ibisco","Hibiscus","Heart","Blüte",[0,0,0,0,0,0],"Love;Happiness;Healing"],
+ING082:["Bienenwachs","Beeswax","Cera d'api","Cire d'abeille","Base","Harz",[0,0,0,0,0,0],"Protection;Cleansing;Spiritual"],
+ING083:["Mastix","Mastic","Mastica","Mastic","Base","Harz",[0,0,0,0,0,0],"Cleansing;Protection;Focus"],
+ING084:["Iris-Wurzel","Orris Root","Radice di iris","Racine d'iris","Base","Wurzel",[0,0,0,0,0,0],"Love;Spiritual;Comfort"],
+ING085:["Kakao (Nibs)","Cacao Nibs","Nibs di cacao","Éclats de cacao","Base","Samen",[0,0,0,0,0,0],"Love;Happiness;Grounding"],
+ING086:["Ambra","Ambergris","Ambra grigia","Ambre gris","Base","Harz",[0,0,0,0,0,0],"Love;Spiritual;Grounding"]
 };
 
 /* Effect: [EN, DE, IT, FR, Pole, Side, IsPole] */
@@ -593,7 +652,7 @@ window.RA.EFFECTS = [
 ["Comfort","Trost","Conforto","Réconfort","opens","L",1],
 ["Prosperity","Wohlstand","Prosperità","Prospérité","enlivens","R",1],
 ["Focus","Fokus","Concentrazione","Concentration","enlivens","R",1],
-["Joy","Freude","Gioia","Joie","enlivens","R",1],
+["Happiness","Freude","Gioia","Joie","enlivens","R",1],
 ["Creativity","Kreativität","Creatività","Créativité","","",0],
 ["Dreams","Träume","Sogni","Rêves","","",0],
 ["Meditation","Meditation","Meditazione","Méditation","","",0]
@@ -617,9 +676,9 @@ subtitle:["50 kuratierte Mischungen als Duftrosetten. Ring = Duftnote (Basisnote
 detail:["Mischung","Blend","Miscela","Mélange"],
 pyr:["Duftpyramide","Scent pyramid","Piramide olfattiva","Pyramide olfactive"],
 rosette:["Rosette","Rosette","Rosetta","Rosace"],
-wirk:["Wirkungsprofil","Effect profile","Profilo dell'effetto","Profil d'effet"],
+wirk:["Überlieferte Wirkung","Traditionally attributed effect","Effetto tramandato","Effet traditionnel"],
 mixTitle:["Eigene Mischung","Build your own","Miscela personale","Créer son mélange"],
-mixWirk:["Wirkung & Balance","Effect & balance","Effetto & equilibrio","Effet & équilibre"],
+mixWirk:["Überlieferte Wirkung & Balance","Traditionally attributed effect & balance","Effetto tramandato & equilibrio","Effet traditionnel & équilibre"],
 mixNote:["Duftnote","Scent notes","Note olfattive","Notes olfactives"],
 colIng:["Zutat","Ingredient","Ingrediente","Ingrédient"],
 colNote:["Duftnote (fix)","Scent note (fixed)","Nota olfattiva (fissa)","Note olfactive (fixe)"],
@@ -664,6 +723,13 @@ cat_Träume:["Träume","Dreams","Sogni","Rêves"],
 cat_Wohlstand:["Wohlstand","Prosperity","Prosperità","Prospérité"],
 cat_Schutz:["Schutz","Protection","Protezione","Protection"],
 cat_Heilung:["Heilung","Healing","Guarigione","Guérison"],
+cat_Kräuter:["Kräuter","Herbs","Erbe","Herbes"],
+cat_Samen:["Samen","Seeds","Semi","Graines"],
+cat_Zitrus:["Zitrus","Citrus","Agrumi","Agrumes"],
+cat_Harz:["Harz","Resin","Resina","Résine"],
+cat_Wurzel:["Wurzel","Root","Radice","Racine"],
+cat_Kostbar:["Kostbar","Precious","Prezioso","Précieux"],
+cat_Erweiterung:["Erweiterung","Extension","Estensione","Extension"],
 cat_Kreativität:["Kreativität","Creativity","Creatività","Créativité"],
 cat_Fokus:["Fokus","Focus","Concentrazione","Concentration"],
 season_ganzjährig:["ganzjährig","all-year","tutto l'anno","toute l'année"],
@@ -682,6 +748,8 @@ polesNote:["Balken: Anteil je Pol, zentriert um die Mitte. Werte aus den Zutaten
 footnote:["Traditionelle Räucherkunde, keine medizinische Aussage.","Traditional incense lore, not a medical claim.","Sapere tradizionale degli incensi, non un'affermazione medica.","Savoir traditionnel des encens, pas une affirmation médicale."],
 tabDiscover:["Entdecken","Discover","Scopri","Découvrir"],
 tabMix:["Selbst mischen","Mix your own","Crea la tua","Composez le vôtre"],
+hexTitle:["Neue Zutaten – Erweiterung","New Ingredients – Extension","Nuovi ingredienti – Estensione","Nouveaux ingrédients – Extension"],
+hexLead:["Zusatzrosetten aus dem erweiterten Zutatenbestand – nur im Mischer und hier sichtbar, nicht Teil der 50 kuratierten Mischungen.","Supplementary rosettes from the expanded ingredient set – visible here and in the mixer only, not part of the 50 curated blends.","Rosette aggiuntive dal set esteso di ingredienti – visibili qui e nel mixer, non fanno parte delle 50 miscele curate.","Rosettes supplémentaires du jeu d'ingrédients élargi – visibles ici et dans le mélangeur uniquement, hors des 50 compositions choisies."],
 saved:["Gespeicherte Mischungen","Saved blends","Miscele salvate","Mélanges enregistrés"],
 save:["Speichern","Save","Salva","Enregistrer"],
 load:["Laden","Load","Carica","Charger"],
@@ -750,7 +818,14 @@ BL046:["Öffnet Intuition und innere Schau. Weihrauch, doppelt, Sandelholz, Adle
 BL047:["Lindert seelischen Schmerz; wohltuend für das Gemüt, wenn Liebeskummer nachklingt. Rose, doppelt, und Kamille im Herzen, Süssgras und Lavendel daneben, Sandelholz in der Basis – eine Mischung, die weich bleibt (kein medizinischer Anspruch).","Soothes emotional hurt; comforting for the mood when heartache lingers. Rose, doubled, and chamomile at the heart, sweetgrass and lavender beside them, sandalwood at the base – a blend that stays soft (not a medical claim).","Allevia il dolore emotivo; conforto per l'animo quando il dispiacere d'amore riecheggia. Rosa, doppia, e camomilla nel cuore, erba dolce e lavanda accanto, sandalo alla base – una miscela che resta morbida (non è un'affermazione medica).","Apaise les peines affectives ; réconfort pour le moral quand un chagrin d'amour résonne encore. Rose, doublée, et camomille au cœur, herbe douce et lavande à côté, santal en fond – un mélange qui reste doux (pas une affirmation médicale)."],
 BL048:["Stärkt Selbstsicherheit und persönliche Kraft. Rosmarin, doppelt, und Thymian im Kopf, Zimt im Herzen, Meisterwurz und Fichtenharz in der Basis – ein aufrechter Stand.","Strengthens self-assurance and personal power. Rosemary, doubled, and thyme at the top, cinnamon at the heart, masterwort and spruce resin at the base – an upright stance.","Rafforza la sicurezza in sé e la forza personale. Rosmarino, doppio, e timo in testa, cannella nel cuore, imperatoria e resina di peccio alla base – una postura eretta.","Renforce l'assurance et la puissance personnelle. Romarin, doublé, et thym en tête, cannelle au cœur, impératoire et résine d'épicéa en fond – une posture droite."],
 BL049:["Tiefe Ruhe und Gelassenheit; Meditationsunterstützung. Lavendel und Kamille im Herzen, Sandelholz, doppelt, Weihrauch und Opoponax in der Basis – ein Wasser, das still steht.","Deep calm and serenity; meditation support. Lavender and chamomile at the heart, sandalwood doubled, frankincense and opoponax at the base – a water that stands still.","Calma profonda e serenità; supporto alla meditazione. Lavanda e camomilla nel cuore, sandalo doppio, incenso e opoponace alla base – un'acqua che sta ferma.","Calme profond et sérénité ; soutien à la méditation. Lavande et camomille au cœur, santal doublé, encens et opopanax en fond – une eau qui reste immobile."],
-BL050:["Freudige Mischung für besondere Anlässe und Zusammenkünfte. Kardamom und Zitronenmelisse im Kopf, Zimt, doppelt, und Rose im Herzen, Vanille und Tonkabohne in der Basis – ein Fest, das leicht bleibt.","Joyful blend for special occasions and gatherings. Cardamom and lemon balm at the top, cinnamon doubled and rose at the heart, vanilla and tonka bean at the base – a celebration that stays light.","Miscela gioiosa per occasioni speciali e incontri. Cardamomo e melissa in testa, cannella doppia e rosa nel cuore, vaniglia e fava tonka alla base – una festa che resta leggera.","Mélange joyeux pour les occasions spéciales et les rencontres. Cardamome et mélisse en tête, cannelle doublée et rose au cœur, vanille et fève tonka en fond – une fête qui reste légère."]
+BL050:["Freudige Mischung für besondere Anlässe und Zusammenkünfte. Kardamom und Zitronenmelisse im Kopf, Zimt, doppelt, und Rose im Herzen, Vanille und Tonkabohne in der Basis – ein Fest, das leicht bleibt.","Joyful blend for special occasions and gatherings. Cardamom and lemon balm at the top, cinnamon doubled and rose at the heart, vanilla and tonka bean at the base – a celebration that stays light.","Miscela gioiosa per occasioni speciali e incontri. Cardamomo e melissa in testa, cannella doppia e rosa nel cuore, vaniglia e fava tonka alla base – una festa che resta leggera.","Mélange joyeux pour les occasions spéciales et les rencontres. Cardamome et mélisse en tête, cannelle doublée et rose au cœur, vanille et fève tonka en fond – une fête qui reste légère."],
+BL051:["Frische Kräutermischung für einen klaren Start in den Tag. Pfefferminze im Kopf, Majoran, Basilikum und Estragon im Herzen – leicht, grün und wach.","A fresh herbal blend for a clear start to the day. Peppermint at the top, marjoram, basil and tarragon at the heart – light, green and awake.","Una miscela fresca di erbe per un inizio di giornata limpido. Menta piperita in testa, maggiorana, basilico e dragoncello nel cuore – leggera, verde e sveglia.","Un mélange frais d'herbes pour un début de journée clair. Menthe poivrée en tête, marjolaine, basilic et estragon au cœur – léger, vert et éveillé."],
+BL052:["Würzige Samenmischung; wärmt von innen und schärft die Verdauung. Fenchel, Anis, Koriander und Kreuzkümmel im Herzen – ein Aroma, das den Tisch deckt.","A spiced seed blend; warms from within and sharpens the senses. Fennel, anise, coriander and cumin at the heart – a scent that sets the table.","Miscela speziata di semi; riscalda dall'interno e acuisce i sensi. Finocchio, anice, coriandolo e cumino nel cuore – un profumo che apparecchia la tavola.","Un mélange épicé de graines ; réchauffe de l'intérieur et aiguise les sens. Fenouil, anis, coriandre et cumin au cœur – un parfum qui met la table."],
+BL053:["Sonnige Zitrusschalen mit Blütennote; hebt die Stimmung am Nachmittag. Bitterorange und Bergamotte im Kopf, Hibiskus im Herzen – Helligkeit, die bleibt.","Sunny citrus peels with a floral note; lifts the mood in the afternoon. Bitter orange and bergamot at the top, hibiscus at the heart – a brightness that lasts.","Bucce di agrumi al sole con nota floreale; solleva l'umore nel pomeriggio. Arancia amara e bergamotto in testa, ibisco nel cuore – una luminosità che resta.","Écorces d'agrumes au soleil avec une note florale ; élève l'humeur l'après-midi. Orange amère et bergamote en tête, hibiscus au cœur – une clarté qui dure."],
+BL054:["Wachs und Harz; schützend und reinigend. Bienenwachs und Mastix in der Basis – ein schlichter, warmer Auftrag über Raum und Haut.","Wax and resin; protective and cleansing. Beeswax and mastic at the base – a plain, warm commission over room and skin.","Cera e resina; protettiva e purificante. Cera d'api e mastice alla base – un compito semplice e caldo su ambiente e pelle.","Cire et résine ; protectrice et purifiante. Cire d'abeille et mastic en fond – une mission simple et chaleureuse sur la pièce et la peau."],
+BL055:["Wurzelnote mit Kakao; erdend und süss. Iris-Wurzel und Kakao in der Basis – ein Duft, der nach Boden und Schokolade riecht.","Root note with cacao; grounding and sweet. Orris root and cacao at the base – a scent that smells of soil and chocolate.","Nota di radice con cacao; radicante e dolce. Radice di iris e cacao alla base – un profumo che sa di terra e cioccolato.","Note de racine et cacao ; ancrante et douce. Racine d'iris et cacao en fond – un parfum qui sent la terre et le chocolat."],
+BL056:["Kostbare Harze und Hölzer; tief und sammlend. Adlerholz, Sandelholz und Ambra in der Basis – eine Mischung, die Zeit braucht und gibt.","Precious resins and woods; deep and gathering. Agarwood, sandalwood and ambergris at the base – a blend that takes time and gives it back.","Resine e legni preziosi; profonda e raccolta. Agar, sandalo e ambra alla base – una miscela che prende tempo e lo restituisce.","Résines et bois précieux ; profonde et rassemblante. Agar, santal et ambre gris en fond – un mélange qui prend du temps et le rend."],
+BL057:["Alle neuen Zutaten in einer Rosette; die ganze Erweiterung auf einen Blick. Kopfnoten aus Pfefferminze, Bitterorange und Bergamotte, Herznoten aus Majoran, Basilikum, Estragon, Fenchel, Anis, Koriander, Kreuzkümmel und Hibiskus, Basis aus Bienenwachs, Mastix, Iris-Wurzel, Kakao und Ambra.","All new ingredients in one rosette; the whole extension at a glance. Top notes of peppermint, bitter orange and bergamot, heart notes of marjoram, basil, tarragon, fennel, anise, coriander, cumin and hibiscus, base of beeswax, mastic, orris root, cacao and ambergris.","Tutti i nuovi ingredienti in una rosetta; tutta l'estensione a colpo d'occhio. Note di testa di menta piperita, arancia amara e bergamotto, note di cuore di maggiorana, basilico, dragoncello, finocchio, anice, coriandolo, cumino e ibisco, base di cera d'api, mastice, radice di iris, cacao e ambra.","Tous les nouveaux ingrédients en une rosace ; toute l'extension en un coup d'œil. Notes de tête de menthe poivrée, orange amère et bergamote, notes de cœur de marjolaine, basilic, estragon, fenouil, anis, coriandre, cumin et hibiscus, fond de cire d'abeille, mastic, racine d'iris, cacao et ambre gris."],
 };
 
 /* ---- _aa_part7.js ---- */
@@ -841,6 +916,59 @@ window.RA.SCHEM_NOTE = [
  "Important : le brûleur doit avoir un diamètre de 7 cm au maximum – sinon la chaleur ne suffit pas."
 ];
 
+/* ---- _aa_part9.js ---- */
+/* ---- _aa_part9.js ----
+   Hexenbuch: Warn- und Beschaffbarkeits-Daten pro Zutat.
+   RA.WARN  : { INGxxx: [DE, EN, IT, FR] }   (kurzer Warnhinweis, "" = kein Hinweis)
+   RA.SUPPLY: { INGxxx: "free" | "care" | "avoid" }
+              free  = frei beschaffbar
+              care  = mit Sorgfalt (rar / teuer / CITES-Hinweis)
+              avoid = nicht empfohlen
+   Heute gesetzt: Adlerholz (ING064), Sandelholz (ING044), Ambra (ING086).
+   Weitere Einträge sind ergänzbar; fehlende Schlüssel = kein Hinweis. */
+
+window.RA.WARN = {
+ING064: ["Rar und teuer; CITES-geschützt – nur aus nachhaltiger Quelle, keine Wildentnahme.",
+         "Rare and costly; CITES-protected – sustainable source only, no wild harvesting.",
+         "Raro e costoso; protetto CITES – solo da fonte sostenibile, nessuna raccolta selvatica.",
+         "Rare et coûteux ; protégé CITES – source durable uniquement, pas de cueillette sauvage."],
+ING044: ["Rar und teuer; CITES-geschützt (Sandelholz) – nur aus nachhaltiger Quelle.",
+         "Rare and costly; CITES-protected (sandalwood) – sustainable source only.",
+         "Raro e costoso; protetto CITES (sandalo) – solo da fonte sostenibile.",
+         "Rare et coûteux ; protégé CITES (santal) – source durable uniquement."],
+ING086: ["Ambra ist ein Fundstück (Walkot) und CITES-relevant – oft synthetisch angeboten. Keine Wildentnahme.",
+         "Ambergris is a beach find and CITES-relevant – often sold synthetically. No wild harvesting.",
+         "L'ambra è un ritrovamento (feci di capodoglio) e rilevante per CITES – spesso offerta in versione sintetica. Nessuna raccolta selvatica.",
+         "L'ambre gris est une trouvaille (rejet de cachalot) et pertinent pour la CITES – souvent proposé en version synthétique. Aucune cueillette sauvage."]
+};
+
+window.RA.SUPPLY = {
+ING064: "care",
+ING044: "care",
+ING086: "care"
+};
+
+/* HEX-Farben für Zutaten, die nur im Mischer erscheinen (keine ROWS-Koordinate).
+   Bestehende Zutaten holen ihre Farbe aus RA.ROWS; colorOf() prüft zuerst hier. */
+window.RA.HEX = {
+ING071: "#A8E0A0",  /* Pfefferminze */
+ING072: "#B5A17C",  /* Majoran */
+ING073: "#7DB233",  /* Basilikum */
+ING074: "#8A9E52",  /* Estragon */
+ING075: "#C8B560",  /* Fenchel */
+ING076: "#B99C6A",  /* Anis */
+ING077: "#C4B58A",  /* Koriander */
+ING078: "#9C6B3F",  /* Kreuzkümmel */
+ING079: "#E8A33D",  /* Bitterorange */
+ING080: "#C9C447",  /* Bergamotte */
+ING081: "#B5335A",  /* Hibiskus */
+ING082: "#E6C88E",  /* Bienenwachs */
+ING083: "#D9D2A8",  /* Mastix */
+ING084: "#C9B9CE",  /* Iris-Wurzel */
+ING085: "#5A3A28",  /* Kakao */
+ING086: "#B0A08A"   /* Ambra */
+};
+
 /* ---- _aa_app1.js ---- */
 /* =================== AROMA ATLAS – APP =================== */
 (function(){
@@ -871,7 +999,12 @@ function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 
 /* ---------- Lookups ---------- */
 var BLEND = {};   /* id -> {id, cat, sea, time, ing:[[id,de,en,note,prop,hex,x,y,dot]]} */
-RA.ROWS.forEach(function(r){ BLEND[r[0]] = {id:r[0], cat:r[1], sea:r[3], time:r[4], ing:r[5]}; });
+/* Stammdaten: die 50 kuratierten Rosetten. Hexenbuch-Zusatzrosetten (RA.ROWS_EXTRA)
+   werden separat geführt und nur dort angezeigt, wo sie gewünscht sind. */
+var ROWS_CORE = RA.ROWS;
+var ROWS_EXTRA = RA.ROWS_EXTRA || [];
+ROWS_CORE.forEach(function(r){ BLEND[r[0]] = {id:r[0], cat:r[1], sea:r[3], time:r[4], ing:r[5]}; });
+ROWS_EXTRA.forEach(function(r){ BLEND[r[0]] = {id:r[0], cat:r[1], sea:r[3], time:r[4], ing:r[5]}; });
 var IDX = {};     /* ingredient id -> [id,de,en,it,fr,note,fam,poles,effects] */
 Object.keys(RA.ING).forEach(function(k){ IDX[k]=RA.ING[k]; });
 
@@ -881,32 +1014,60 @@ function iName(id){ var a=IDX[id]; return a ? a[LANG] : id; }
 function iNote(id){ var a=IDX[id]; return a ? a[4] : ""; }
 function iFam(id){ var a=IDX[id]; return a ? a[5] : ""; }
 function iPoles(id){ var a=IDX[id]; return a ? a[6] : [0,0,0,0,0,0]; }
+/* iPoles / die 6 Pol-Werte sind veraltet (siehe blendEffectShares).
+   Funktion bleibt als toter Code stehen, bis die Altlasten bereinigt sind. */
 function iEff(id){ var a=IDX[id]; return a ? a[7] : ""; }
-/* Effekt-Code ("Relaxation") -> Label in aktueller Sprache */
+/* Effekt-Code ("Relaxation") -> Label in aktueller Sprache.
+   RA.EFFECTS ist als [EN, DE, IT, FR] geordnet, LANG zaehlt [DE, EN, IT, FR]. */
 function effLabel(k){
-  for (var i=0;i<RA.EFFECTS.length;i++){ if (RA.EFFECTS[i][0]===k) return RA.EFFECTS[i][LANG+1]; }
+  for (var i=0;i<RA.EFFECTS.length;i++){ if (RA.EFFECTS[i][0]===k) return RA.EFFECTS[i][[1,0,2,3][LANG]]; }
   return t("cat_"+k) || k;
 }
 
-/* ---------- Gewichtung + Pole ---------- */
+/* ---------- Gewichtung + Wirkung ---------- */
 var NOTE_W = {Top:0.8, Heart:1.0, Base:1.1};
 function wOf(note,prop){ return (NOTE_W[note]||1) * (0.6 + 0.4*(prop||1)); }
 
-function blendPoles(ing){
-  /* ing: [[id, note, prop], ...] */
-  var sum=[0,0,0,0,0,0], wsum=0;
-  ing.forEach(function(it){
-    var p = iPoles(it[0]); var w = wOf(it[1], it[2]);
-    for (var i=0;i<6;i++) sum[i] += p[i]*w;
-    wsum += w;
+/* Die 6 Pole (PolPrt etc.) sind veraltet. Grundlage der Wirkungs-Balken ist
+   allein der Effekt-String der Zutaten. blendEffectShares liefert den
+   gewichteten Anteil je Effekt; nur die 14 Pol-Effekte (IsPole=1) werden
+   gezaehlt, die drei Nicht-Pol-Effekte (Kreativitaet, Traeume, Meditation)
+   erscheinen weiter als Chips. */
+function isPoleEffect(k){
+  for (var i=0;i<RA.EFFECTS.length;i++){
+    if (RA.EFFECTS[i][0]===k) return RA.EFFECTS[i][6]===1;
+  }
+  return false;
+}
+function blendEffectShares(ing){
+  var total=0; ing.forEach(function(it){ total+=wOf(it[1],it[2]); });
+  return RA.EFFECTS.filter(function(e){ return e[6]===1; }).map(function(e){
+    var sum=0;
+    ing.forEach(function(it){
+      var eff=iEff(it[0])||"";
+      if(eff.split(";").map(function(x){return x.trim();}).indexOf(e[0])>=0) sum+=wOf(it[1],it[2]);
+    });
+    return { key:e[0], pct: total>0 ? sum/total*100 : 0 };
   });
-  if (wsum<=0) return [0,0,0,0,0,0];
-  return sum.map(function(v){ return v/wsum; });   /* 0..3 */
 }
 function blendEffects(ing){
   var m={}; 
   ing.forEach(function(it){ var e=iEff(it[0]); if(!e) return; e.split(";").forEach(function(x){ x=x.trim(); if(x) m[x]=(m[x]||0)+1; }); });
   return Object.keys(m).sort(function(a,b){ return m[b]-m[a]; }).map(function(k){ return k; });
+}
+function effBars(ing){
+  /* Anteil der gewichteten Mischung, der die überlieferte Wirkung trägt.
+     Grundlage: Effekt-String der Zutaten (nur Pol-Effekte), nicht die
+     veralteten Pol-Werte. */
+  var bars=el("div","poles");
+  blendEffectShares(ing).forEach(function(s){
+    var pct = s.pct;
+    var row=el("div","pole"); row.appendChild(el("span","plbl",effLabel(s.key)));
+    var track=el("div","ptrack"); var fill=el("div","pfill"); fill.style.width=pct+"%";
+    track.appendChild(fill); track.appendChild(el("span","pval",Math.round(pct)+" %"));
+    row.appendChild(track); bars.appendChild(row);
+  });
+  return bars;
 }
 function noteCounts(ing){
   var c={Top:0,Heart:0,Base:0}; ing.forEach(function(it){ if(c[it[1]]!=null) c[it[1]]++; }); return c;
@@ -1052,6 +1213,25 @@ function discoverView(){
   });
   w.appendChild(grid);
 
+  /* Hexenbuch: Zusatzrosetten (RA.ROWS_EXTRA) — separat von den 50 kuratierten Blends */
+  if (ROWS_EXTRA.length){
+    w.appendChild(el("h2","extraH", t("hexTitle")));
+    w.appendChild(el("p","extraP", t("hexLead")));
+    var egrid = el("div","grid");
+    ROWS_EXTRA.forEach(function(r){
+      if (state.filterFam && r[1]!==state.filterFam) return;
+      if (state.filterNote && !r[5].some(function(x){ return x[3]===state.filterNote; })) return;
+      if (state.filterEff && !r[5].some(function(x){ return iEff(x[0]).split(";").indexOf(state.filterEff)>=0; })) return;
+      var card = el("div","card extra"+(state.sel===r[0]?" on":""));
+      card.appendChild(drawRosette(ingFromBlend(r[0]), 150));
+      card.appendChild(el("div","cn", bName(r[0])));
+      card.appendChild(el("div","cc", bName(r[0]).length ? ((t("cat_"+r[1])||r[1])+" · "+t("time_"+r[4])) : ""));
+      card.onclick=function(){ state.sel=r[0]; render(); };
+      egrid.appendChild(card);
+    });
+    w.appendChild(egrid);
+  }
+
   if (state.sel) w.appendChild(detail(state.sel));
   return w;
 }
@@ -1108,20 +1288,7 @@ function pickText(hex){
 function effCol(id){
   var c = el("div","col effc"); c.appendChild(el("h3",null,t("wirk")));
   var ing = ingFromBlend(id).map(function(x){ return [x[0], x[3], x[4]]; });
-  var poles = blendPoles(ing);
-  var bars = el("div","poles");
-  RA.POLES.forEach(function(p,i){
-    var v = poles[i]||0;
-    var row = el("div","pole");
-    row.appendChild(el("span","plbl", p[LANG+1]||p[0]));
-    var track = el("div","ptrack");
-    var fill = el("div","pfill"); fill.style.width = Math.min(100, v/3*100)+"%";
-    track.appendChild(fill);
-    track.appendChild(el("span","pval", v.toFixed(1)));
-    row.appendChild(track);
-    bars.appendChild(row);
-  });
-  c.appendChild(bars);
+  c.appendChild(effBars(ing));
 
   var effs = blendEffects(ing);
   var ex = el("div","chips");
@@ -1252,16 +1419,7 @@ function mixResult(){
   box.appendChild(drawRosette(ing, 260));
 
   box.appendChild(el("h3",null,t("mixWirk")));
-  var poles = blendPoles(arr);
-  var bars=el("div","poles");
-  RA.POLES.forEach(function(p,i){
-    var v=poles[i]||0; var row=el("div","pole");
-    row.appendChild(el("span","plbl",p[LANG+1]||p[0]));
-    var track=el("div","ptrack"); var fill=el("div","pfill"); fill.style.width=Math.min(100,v/3*100)+"%";
-    track.appendChild(fill); track.appendChild(el("span","pval",v.toFixed(1)));
-    row.appendChild(track); bars.appendChild(row);
-  });
-  box.appendChild(bars);
+  box.appendChild(effBars(arr));
   var effs=blendEffects(arr);
   var ex=el("div","chips");
   effs.forEach(function(e){ var ch=el("span","chip eff"); ch.textContent=effLabel(e); ex.appendChild(ch); });
@@ -1270,7 +1428,8 @@ function mixResult(){
   return box;
 }
 function colorOf(id){
-  /* find a hex for ingredient id across ROWS; fallback grey */
+  /* Hex für Zutat: zuerst RA.HEX (Hexenbuch-Zutaten ohne ROWS-Eintrag), dann RA.ROWS; fallback grey */
+  if (window.RA.HEX && RA.HEX[id]) return RA.HEX[id];
   for (var i=0;i<RA.ROWS.length;i++){
     var ing=RA.ROWS[i][5];
     for (var j=0;j<ing.length;j++) if (ing[j][0]===id) return ing[j][5];
